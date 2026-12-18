@@ -37,6 +37,7 @@ window.SAHM_CONTENT = {
         "SAHM شريكك لإنجاز الترجمة، إدخال البيانات، كتابة التقارير، تصميم الباوربوينت، وتصميم المواقع والتطبيقات.",
     },
     nav: {
+      home: "الرئيسية",
       services: "الخدمات",
       process: "آلية العمل",
       portfolio: "أعمالنا",
@@ -52,14 +53,14 @@ window.SAHM_CONTENT = {
       subtitle:
         "في SAHM نحول أفكارك ومهامك اليومية إلى نتائج احترافية؛ من الترجمة وتنظيم البيانات والتقارير وعروض الباوربوينت، حتى تصميم المواقع والتطبيقات.",
       primaryCta: "اطلب خدمتك الآن",
-      secondaryCta: "استعرض نماذج الأعمال",
+      secondaryCta: "استعرض الخدمات",
       trustPoints: [
         "سرية تامة للملفات",
         "تسليم في الموعد المحدد",
         "تعديلات مرنة حتى الرضا",
       ],
       showcaseTitle: "منظومة خدمات SAHM",
-      showcaseSubtitle: "اضغط على أي مسار للمعاينة والانتقال",
+      showcaseSubtitle: "اضغط على أي خدمة لفتح صفحتها",
       floatBadges: {
         top: "⚡ تسليم سريع ودقيق",
         bottom: "🔒 سرية 100% للملفات",
@@ -102,7 +103,8 @@ window.SAHM_CONTENT = {
       eyebrow: "خدماتنا",
       title: "كل ما يحتاجه عملك في مكان واحد",
       subtitle:
-        "قسّمنا خدماتنا لمسارين واضحين لتسهيل اختيار الخدمة المناسبة لمشروعك.",
+        "قسّمنا خدماتنا لمسارين واضحين لتسهيل اختيار الخدمة المناسبة لمشروعك. افتح أي خدمة لترى تفاصيلها كاملة.",
+      detailsBtn: "عرض التفاصيل",
       tabs: {
         all: "كل الخدمات (6)",
         business: "خدمات الأعمال والمحتوى",
@@ -437,6 +439,7 @@ window.SAHM_CONTENT = {
         "SAHM delivers translation, data entry, report writing, PowerPoint design, and website & app design.",
     },
     nav: {
+      home: "Home",
       services: "Services",
       process: "Process",
       portfolio: "Portfolio",
@@ -452,14 +455,14 @@ window.SAHM_CONTENT = {
       subtitle:
         "At SAHM, we turn your tasks and ideas into polished deliverables—from translation, data entry, reports, and PowerPoint decks to modern websites and apps.",
       primaryCta: "Request a Service",
-      secondaryCta: "Explore Portfolio",
+      secondaryCta: "Explore Services",
       trustPoints: [
         "Strict file confidentiality",
         "On-time delivery",
         "Flexible revisions",
       ],
       showcaseTitle: "SAHM Service Suite",
-      showcaseSubtitle: "Tap any track to preview or jump",
+      showcaseSubtitle: "Tap any service to open its page",
       floatBadges: {
         top: "⚡ Fast & Precise Delivery",
         bottom: "🔒 100% File Privacy",
@@ -511,6 +514,7 @@ window.SAHM_CONTENT = {
       deliverablesLabel: "What you receive:",
       turnaroundLabel: "Estimated turnaround:",
       orderBtn: "Order This Service",
+      detailsBtn: "View details",
       categories: {
         business: {
           title: "Business & Content Services",

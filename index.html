@@ -18,7 +18,9 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css?v=2" />
-    <link rel="stylesheet" href="effects.css?v=4" />
+    <link rel="stylesheet" href="effects.css?v=5" />
+    <link rel="stylesheet" href="design.css?v=2" />
+    <link rel="stylesheet" href="chat.css?v=1" />
   </head>
   <body>
     <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -26,7 +28,7 @@
     <!-- Header / Navbar -->
     <header class="site-header" id="top">
       <div class="container nav-inner">
-        <a href="#top" class="brand" aria-label="SAHM Home">
+        <a href="#/" class="brand" aria-label="SAHM Home">
           <span class="brand-logo-badge">
             <img src="assets/sahm-logo.png" alt="SAHM" class="brand-logo-img" />
           </span>
@@ -34,11 +36,12 @@
         </a>
 
         <nav class="nav-links" id="navLinks" aria-label="Main Navigation">
-          <a href="#services" data-i18n="nav.services">الخدمات</a>
-          <a href="#process" data-i18n="nav.process">آلية العمل</a>
-          <a href="#portfolio" data-i18n="nav.portfolio">أعمالنا</a>
-          <a href="#faq" data-i18n="nav.faq">الأسئلة الشائعة</a>
-          <a href="#order" class="nav-cta-mobile" data-i18n="nav.contact">اطلب خدمة</a>
+          <a href="#/" data-route="home" data-i18n="nav.home">الرئيسية</a>
+          <a href="#/services" data-route="services" data-i18n="nav.services">الخدمات</a>
+          <a href="#/process" data-route="process" data-i18n="nav.process">آلية العمل</a>
+          <a href="#/portfolio" data-route="portfolio" data-i18n="nav.portfolio">أعمالنا</a>
+          <a href="#/faq" data-route="faq" data-i18n="nav.faq">الأسئلة الشائعة</a>
+          <a href="#/contact" data-route="contact" class="nav-cta-mobile" data-i18n="nav.contact">اطلب خدمة</a>
         </nav>
 
         <div class="nav-actions">
@@ -51,7 +54,7 @@
             <span class="lang-globe" aria-hidden="true">🌐</span>
             <span id="langToggleText">EN</span>
           </button>
-          <a href="#order" class="btn btn-primary btn-sm nav-cta" data-i18n="nav.contact">
+          <a href="#/contact" class="btn btn-primary btn-sm nav-cta" data-i18n="nav.contact">
             اطلب خدمة
           </a>
           <button
@@ -69,9 +72,14 @@
       </div>
     </header>
 
-    <main>
+    <main id="mainContent">
+      <!-- Breadcrumbs (يملؤها الراوتر في الصفحات الداخلية) -->
+      <nav class="crumbs-bar" id="crumbsBar" aria-label="Breadcrumb" hidden>
+        <div class="container" id="crumbs"></div>
+      </nav>
+
       <!-- Hero Section -->
-      <section class="hero" id="heroSection">
+      <section class="hero" id="heroSection" data-page="home">
         <div class="hero-bg-grid" aria-hidden="true"></div>
         <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
         <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
@@ -127,11 +135,11 @@
             <p class="hero-subtitle hero-enter hero-enter-3" id="heroSubtitle"></p>
 
             <div class="hero-actions hero-enter hero-enter-4">
-              <a href="#order" class="btn btn-primary btn-lg btn-shine hero-cta-main">
+              <a href="#/contact" class="btn btn-primary btn-lg btn-shine hero-cta-main">
                 <span id="heroPrimaryCta"></span>
                 <span class="cta-arrow" aria-hidden="true">↗</span>
               </a>
-              <a href="#portfolio" class="btn btn-ghost btn-lg" id="heroSecondaryCta"></a>
+              <a href="#/services" class="btn btn-ghost btn-lg" id="heroSecondaryCta"></a>
             </div>
 
             <ul class="hero-trust hero-enter hero-enter-5" id="heroTrust"></ul>
@@ -179,7 +187,7 @@
       </section>
 
       <!-- Services Section -->
-      <section class="section" id="services">
+      <section class="section" id="services" data-page="services">
         <div class="container">
           <div class="section-head" data-reveal>
             <span class="section-eyebrow" id="servicesEyebrow"></span>
@@ -193,8 +201,11 @@
         </div>
       </section>
 
+      <!-- Single Service Page (يُبنى بواسطة router.js) -->
+      <section class="section service-page" id="servicePage" data-page="service" hidden></section>
+
       <!-- Why SAHM Section -->
-      <section class="section section-tinted" id="why">
+      <section class="section section-tinted" id="why" data-page="process">
         <div class="container">
           <div class="section-head" data-reveal>
             <span class="section-eyebrow" id="whyEyebrow"></span>
@@ -205,7 +216,7 @@
       </section>
 
       <!-- Process Section -->
-      <section class="section" id="process">
+      <section class="section" id="process" data-page="process">
         <div class="container">
           <div class="section-head" data-reveal>
             <span class="section-eyebrow" id="processEyebrow"></span>
@@ -216,7 +227,7 @@
       </section>
 
       <!-- Portfolio Section -->
-      <section class="section section-tinted" id="portfolio">
+      <section class="section section-tinted" id="portfolio" data-page="portfolio">
         <div class="container">
           <div class="section-head" data-reveal>
             <span class="section-eyebrow" id="portfolioEyebrow"></span>
@@ -230,7 +241,7 @@
       </section>
 
       <!-- FAQ Section -->
-      <section class="section" id="faq">
+      <section class="section" id="faq" data-page="faq">
         <div class="container faq-container">
           <div class="section-head" data-reveal>
             <span class="section-eyebrow" id="faqEyebrow"></span>
@@ -241,7 +252,7 @@
       </section>
 
       <!-- Order / Contact Section -->
-      <section class="section section-dark" id="order">
+      <section class="section section-dark" id="order" data-page="contact">
         <div class="container order-grid">
           <div class="order-info" data-reveal>
             <span class="section-eyebrow eyebrow-light" id="orderEyebrow"></span>
@@ -338,7 +349,7 @@
     <footer class="site-footer">
       <div class="container footer-grid">
         <div class="footer-brand">
-          <a href="#top" class="brand">
+          <a href="#/" class="brand">
             <span class="brand-logo-badge">
               <img src="assets/sahm-logo.png" alt="SAHM" class="brand-logo-img" />
             </span>
@@ -350,10 +361,12 @@
         <div>
           <h4 id="footerQuickLinks"></h4>
           <ul class="footer-links">
-            <li><a href="#services" data-i18n="nav.services"></a></li>
-            <li><a href="#process" data-i18n="nav.process"></a></li>
-            <li><a href="#portfolio" data-i18n="nav.portfolio"></a></li>
-            <li><a href="#faq" data-i18n="nav.faq"></a></li>
+            <li><a href="#/" data-i18n="nav.home"></a></li>
+            <li><a href="#/services" data-i18n="nav.services"></a></li>
+            <li><a href="#/process" data-i18n="nav.process"></a></li>
+            <li><a href="#/portfolio" data-i18n="nav.portfolio"></a></li>
+            <li><a href="#/faq" data-i18n="nav.faq"></a></li>
+            <li><a href="#/contact" data-i18n="nav.contact"></a></li>
           </ul>
         </div>
 
@@ -402,8 +415,11 @@
       </div>
     </div>
 
-    <script src="data.js?v=3"></script>
-    <script src="app.js?v=4"></script>
-    <script src="effects.js?v=2"></script>
+    <script src="data.js?v=4"></script>
+    <script src="service-pages.js?v=1"></script>
+    <script src="app.js?v=5"></script>
+    <script src="effects.js?v=3"></script>
+    <script src="router.js?v=1"></script>
+    <script src="chat.js?v=1"></script>
   </body>
 </html>

@@ -272,6 +272,7 @@
         <article
           class="service-card interactive-card ${animateFilter ? "pop-in" : ""}"
           id="service-${item.id}"
+          data-service-link="${item.id}"
           ${animateFilter ? "" : "data-reveal"}
           style="--stagger: ${idx * 70}ms; animation-delay: ${idx * 55}ms"
         >
@@ -281,12 +282,12 @@
           </div>
           <h3>${item.title}</h3>
           <p class="service-summary">${item.summary}</p>
-          <div class="service-deliverables-title">${t.servicesSection.deliverablesLabel}</div>
           <ul class="service-deliverables">
-            ${item.deliverables.map((d) => `<li>${d}</li>`).join("")}
+            ${item.deliverables.slice(0, 2).map((d) => `<li>${d}</li>`).join("")}
           </ul>
+          <div class="service-time">${t.servicesSection.turnaroundLabel} <strong>${item.turnaround}</strong></div>
           <div class="service-footer">
-            <span class="service-turnaround">${t.servicesSection.turnaroundLabel} ${item.turnaround}</span>
+            <a href="#/services/${item.id}" class="btn btn-primary btn-sm service-details-btn">${t.servicesSection.detailsBtn}<span class="cta-arrow" aria-hidden="true">${currentLang === "ar" ? "←" : "→"}</span></a>
             <button
               type="button"
               class="btn btn-outline btn-sm order-service-btn"
@@ -560,7 +561,13 @@
       const match = Array.from(select.options).find((o) => o.value === serviceTitle);
       if (match) select.value = serviceTitle;
     }
-    byId("order").scrollIntoView({ behavior: "smooth" });
+    goTo("#/contact");
+  }
+
+  // الانتقال بين الصفحات (الراوتر يستمع لتغيّر الـ hash)
+  function goTo(hash) {
+    if (location.hash === hash) window.dispatchEvent(new HashChangeEvent("hashchange"));
+    else location.hash = hash;
   }
 
   function openPortfolioModal(projectId) {
@@ -810,18 +817,7 @@
 
     const jumpPill = e.target.closest("[data-jump-service]");
     if (jumpPill) {
-      const targetId = jumpPill.getAttribute("data-jump-service");
-      activeServiceTab = "all";
-      renderServices(content[currentLang], false);
-      const targetCard = byId(`service-${targetId}`);
-      if (targetCard) {
-        targetCard.classList.add("revealed");
-        targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
-        targetCard.classList.remove("is-highlighted");
-        void targetCard.offsetWidth;
-        targetCard.classList.add("is-highlighted");
-        setTimeout(() => targetCard.classList.remove("is-highlighted"), 1300);
-      }
+      goTo(`#/services/${jumpPill.getAttribute("data-jump-service")}`);
       return;
     }
 
@@ -842,6 +838,13 @@
     const orderBtn = e.target.closest(".order-service-btn");
     if (orderBtn) {
       selectServiceAndScroll(orderBtn.getAttribute("data-service-title"));
+      return;
+    }
+
+    // الضغط على أي مكان في كارت الخدمة يفتح صفحتها
+    const serviceCard = e.target.closest("[data-service-link]");
+    if (serviceCard && !e.target.closest("a, button")) {
+      goTo(`#/services/${serviceCard.getAttribute("data-service-link")}`);
       return;
     }
 
@@ -901,7 +904,7 @@
         ? `أرغب في مشروع مشابه لـ: ${projTitle}`
         : `I would like a project similar to: ${projTitle}`;
     byId("projectDetails").dispatchEvent(new Event("input", { bubbles: true }));
-    byId("order").scrollIntoView({ behavior: "smooth" });
+    goTo("#/contact");
   });
 
   byId("whatsappFormBtn").addEventListener("click", () => {
@@ -955,6 +958,28 @@
     byId("formSuccess").hidden = true;
     byId("orderForm").hidden = false;
   });
+
+  // واجهة صغيرة يستخدمها الراوتر والشات
+  window.SAHM_API = {
+    ICONS,
+    getLang: () => currentLang,
+    getContent: () => content[currentLang],
+    buildWhatsAppUrl,
+    goTo,
+    selectService(title) {
+      selectServiceAndScroll(title);
+    },
+    prefillOrder(fields) {
+      if (fields.name) byId("clientName").value = fields.name;
+      if (fields.contact) byId("clientContact").value = fields.contact;
+      if (fields.details) byId("projectDetails").value = fields.details;
+      if (fields.service) {
+        const match = Array.from(byId("serviceSelect").options).find((o) => o.value === fields.service);
+        if (match) byId("serviceSelect").value = fields.service;
+      }
+      byId("orderForm").dispatchEvent(new Event("input", { bubbles: true }));
+    },
+  };
 
   renderAll();
 })();

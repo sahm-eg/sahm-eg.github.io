@@ -195,19 +195,11 @@
   }
 
   /* ---------- Scroll: nav highlight, back-to-top, timeline ---------- */
-  const sectionIds = ["services", "why", "process", "portfolio", "faq", "order"];
+  // تمييز رابط الصفحة الحالية يتولاه router.js
   let scrollQueued = false;
 
   function onScroll() {
     scrollQueued = false;
-    let current = "";
-    sectionIds.forEach((id) => {
-      if (byId(id).getBoundingClientRect().top <= window.innerHeight * 0.4) current = id;
-    });
-    document.querySelectorAll(".nav-links a").forEach((a) => {
-      a.classList.toggle("is-active", a.getAttribute("href") === `#${current}`);
-    });
-
     const scrollable = document.documentElement.scrollHeight - window.innerHeight;
     const progress = scrollable > 0 ? Math.min(window.scrollY / scrollable, 1) : 0;
     ring.style.strokeDashoffset = String(100 - progress * 100);
