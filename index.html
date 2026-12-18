@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="design.css?v=2" />
     <link rel="stylesheet" href="chat.css?v=1" />
     <link rel="stylesheet" href="orders.css?v=1" />
+    <link rel="stylesheet" href="account.css?v=1" />
   </head>
   <body>
     <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -43,6 +44,7 @@
           <a href="#/portfolio" data-route="portfolio" data-i18n="nav.portfolio">أعمالنا</a>
           <a href="#/faq" data-route="faq" data-i18n="nav.faq">الأسئلة الشائعة</a>
           <a href="#/track" data-route="track" class="nav-track"><span data-i18n="nav.track">تتبّع طلبك</span><span class="nav-badge" id="navTrackBadge" hidden></span></a>
+          <a href="#/account" data-route="account" class="nav-account" id="navAccount"><span id="navAccountText">دخول</span></a>
           <a href="#/contact" data-route="contact" class="nav-cta-mobile" data-i18n="nav.contact">اطلب خدمة</a>
         </nav>
 
@@ -206,6 +208,7 @@
       <!-- Single Service Page (يُبنى بواسطة router.js) -->
       <section class="section service-page" id="servicePage" data-page="service" hidden></section>
       <section class="section track-page" id="trackPage" data-page="track" hidden></section>
+      <section class="section account-page" id="accountPage" data-page="account" hidden></section>
       <section class="section team-page" id="teamPage" data-page="team" hidden></section>
 
       <!-- Why SAHM Section -->
@@ -373,6 +376,7 @@
             <li><a href="#/faq" data-i18n="nav.faq"></a></li>
             <li><a href="#/contact" data-i18n="nav.contact"></a></li>
             <li><a href="#/track" data-i18n="nav.track"></a></li>
+            <li><a href="#/account" data-account-footer>حسابي</a></li>
             <li><a href="#/team" class="footer-team-link" data-i18n="nav.team"></a></li>
           </ul>
         </div>
@@ -425,13 +429,14 @@
     <script src="data.js?v=5"></script>
     <script src="service-pages.js?v=1"></script>
     <script src="config.js?v=1"></script>
-    <script src="backend.js?v=2"></script>
+    <script src="backend.js?v=3"></script>
     <script src="icons.js?v=1"></script>
     <script src="cms.js?v=1"></script>
     <script src="app.js?v=7"></script>
     <script src="effects.js?v=3"></script>
-    <script src="router.js?v=3"></script>
-    <script src="orders.js?v=2"></script>
+    <script src="router.js?v=4"></script>
+    <script src="orders.js?v=3"></script>
+    <script src="account.js?v=1"></script>
     <script src="team.js?v=1"></script>
     <script src="chat.js?v=2"></script>
   </body>

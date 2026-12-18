@@ -61,26 +61,39 @@
     return data;
   }
 
-  /* ---------- جلسة التيم ---------- */
-  const SESSION_KEY = "sahm_team_session_v1";
-  const session = {
-    get: () => store.get(SESSION_KEY, null),
-    set: (s) => store.set(SESSION_KEY, s),
-    clear: () => store.del(SESSION_KEY),
+  /* ---------- جلسات الدخول: التيم والعملاء منفصلتان تماماً ---------- */
+  const emitCustomerAuth = () => {
+    try {
+      document.dispatchEvent(new CustomEvent("sahm:customer-auth"));
+    } catch (_) {}
   };
+  const mkSession = (key, onChange) => ({
+    get: () => store.get(key, null),
+    set(s) {
+      store.set(key, s);
+      if (onChange) onChange();
+    },
+    clear() {
+      const had = store.get(key, null) !== null;
+      store.del(key);
+      if (had && onChange) onChange(); // حدث واحد فقط حتى لو فشلت عدة طلبات معاً
+    },
+  });
+  const session = mkSession("sahm_team_session_v1");
+  const csession = mkSession("sahm_customer_session_v1", emitCustomerAuth);
 
   function authHeaders(token) {
     return { "Content-Type": "application/json", apikey: KEY, Authorization: "Bearer " + token };
   }
 
-  function saveTokens(data, email) {
+  function saveTokens(data, email, sess) {
     const s = {
       access_token: data.access_token,
       refresh_token: data.refresh_token,
       expires_at: Date.now() + (Number(data.expires_in) || 3600) * 1000,
       email: (data.user && data.user.email) || email || "",
     };
-    session.set(s);
+    (sess || session).set(s);
     return s;
   }
 
@@ -106,8 +119,9 @@
     return s;
   }
 
-  async function teamToken() {
-    let s = session.get();
+  // توكن صالح لجلسة معيّنة (يجدّده تلقائياً قبل انتهائه)
+  async function tokenFor(sess) {
+    let s = sess.get();
     if (!s) {
       const e = new Error("auth");
       e.code = "auth";
@@ -120,10 +134,10 @@
           headers: authHeaders(KEY),
           body: JSON.stringify({ refresh_token: s.refresh_token }),
         });
-        s = saveTokens(data, s.email);
+        s = saveTokens(data, s.email, sess);
       } catch (e) {
         if (e.code === "network") throw e;
-        session.clear();
+        sess.clear();
         const err = new Error("auth");
         err.code = "auth";
         throw err;
@@ -131,6 +145,7 @@
     }
     return s.access_token;
   }
+  const teamToken = () => tokenFor(session);
 
   function teamLogout() {
     session.clear();
@@ -163,6 +178,93 @@
     }
   };
 
+  /* ---------- حسابات العملاء ---------- */
+  const cust = async (fn, args) => {
+    if (!enabled()) throw Object.assign(new Error("disabled"), { code: "disabled" });
+    const token = await tokenFor(csession);
+    try {
+      return await rpcRaw(fn, args, token);
+    } catch (e) {
+      if (e.status === 401) {
+        csession.clear();
+        throw Object.assign(new Error("auth"), { code: "auth" });
+      }
+      throw e;
+    }
+  };
+  // طلب على واجهة المستخدم في Supabase Auth بتوكن العميل (قراءة/تعديل بياناته)
+  async function custAuthCall(method, body) {
+    const token = await tokenFor(csession);
+    try {
+      return await http(`${URL_BASE}/auth/v1/user`, {
+        method,
+        headers: authHeaders(token),
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch (e) {
+      if (e.status === 401) {
+        csession.clear();
+        throw Object.assign(new Error("auth"), { code: "auth" });
+      }
+      throw e;
+    }
+  }
+  const customer = {
+    session: csession.get,
+    isLoggedIn: () => Boolean(csession.get()),
+    // تسجيل حساب جديد. يرجع {session:true} إن دخل فوراً، أو {session:false} لو المشروع يطلب تأكيد البريد
+    async signup(email, password, meta) {
+      if (!enabled()) throw Object.assign(new Error("disabled"), { code: "disabled" });
+      const data = await http(`${URL_BASE}/auth/v1/signup`, {
+        method: "POST",
+        headers: authHeaders(KEY),
+        body: JSON.stringify({ email, password, data: meta || {} }),
+      });
+      if (data && data.access_token) {
+        saveTokens(data, email, csession);
+        return { session: true };
+      }
+      return { session: false };
+    },
+    async login(email, password) {
+      if (!enabled()) throw Object.assign(new Error("disabled"), { code: "disabled" });
+      const data = await http(`${URL_BASE}/auth/v1/token?grant_type=password`, {
+        method: "POST",
+        headers: authHeaders(KEY),
+        body: JSON.stringify({ email, password }),
+      });
+      return saveTokens(data, email, csession);
+    },
+    logout: () => csession.clear(),
+    getUser: () => custAuthCall("GET"),
+    updateProfile: (meta) => custAuthCall("PUT", { data: meta }),
+    changePassword: (password) => custAuthCall("PUT", { password }),
+    myOrders: () => cust("my_orders", {}),
+    claimOrder: (code, secret) => cust("claim_order", { p_code: code, p_secret: secret }),
+  };
+
+  // رفع الطلب: لو العميل داخل بحسابه يُربط الطلب به، وإن انتهت جلسته يُرفع كزائر عادي
+  async function createOrder(o) {
+    const args = {
+      p_name: o.name,
+      p_contact: o.contact,
+      p_service: o.service,
+      p_timeline: o.timeline || null,
+      p_details: o.details,
+      p_links: o.links || null,
+      p_lang: o.lang || "ar",
+    };
+    if (csession.get()) {
+      try {
+        return await rpcRaw("create_order", args, await tokenFor(csession));
+      } catch (e) {
+        if (e.status !== 401 && e.code !== "auth") throw e;
+        csession.clear();
+      }
+    }
+    return pub("create_order", args);
+  }
+
   /* ---------- طلبات هذا الجهاز ---------- */
   const MY_KEY = "sahm_my_orders_v1";
   const SEEN_KEY = "sahm_seen_v1";
@@ -188,16 +290,8 @@
   window.SAHM_BACKEND = {
     enabled,
     my,
-    createOrder: (o) =>
-      pub("create_order", {
-        p_name: o.name,
-        p_contact: o.contact,
-        p_service: o.service,
-        p_timeline: o.timeline || null,
-        p_details: o.details,
-        p_links: o.links || null,
-        p_lang: o.lang || "ar",
-      }),
+    createOrder,
+    customer,
     // المحتوى المنشور من لوحة الأدمن (عام للجميع). known = رقم النسخة المخزّنة عند الزائر
     getSiteContent: (known) => pub("get_site_content", { p_known: known == null ? null : known }),
     getOrder: (code, secret) => pub("get_order", { p_code: code, p_secret: secret }),

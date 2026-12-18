@@ -75,6 +75,7 @@
       team: "فريق SAHM",
       chips: ["أضفت ملفات جديدة في الرابط", "ممكن نعدّل الموعد؟", "ما مرحلة التنفيذ الآن؟"],
       copyLink: "نسخ رابط التتبع",
+      myAccount: "حسابي وكل طلباتي",
       copied: "تم النسخ ✓",
       shareWa: "أرسل الرابط لنفسك واتساب",
       notify: "فعّل التنبيهات",
@@ -168,6 +169,7 @@
       team: "SAHM Team",
       chips: ["I added new files in the link", "Can we adjust the deadline?", "What stage are you at now?"],
       copyLink: "Copy tracking link",
+      myAccount: "My account & all orders",
       copied: "Copied ✓",
       shareWa: "Send the link to myself on WhatsApp",
       notify: "Enable notifications",
@@ -271,7 +273,7 @@
   async function submit(payload) {
     const res = await B.createOrder({ ...payload, lang: lang() });
     B.my.add({ code: res.code, secret: res.secret, service: payload.service, name: payload.name, at: Date.now() });
-    B.my.setSeen(res.code, "pending|1");
+    B.my.setSeen(res.code, ""); // فارغة: أول متابعة تسجّل الحالة الحالية بدون إشعار كاذب
     successState = { res, service: payload.service };
     return res;
   }
@@ -293,6 +295,7 @@
         <strong class="track-code" dir="ltr">${esc(res.code)}</strong>
         <div class="track-code-actions">
           <a class="btn btn-primary" href="#/track/${esc(res.code)}">${t.trackNow}</a>
+          <a class="btn btn-outline-dark" href="#/account">${t.myAccount}</a>
           <button type="button" class="btn btn-outline-dark" data-copy-link="${esc(link)}">${t.copyLink}</button>
           <a class="btn btn-outline-dark" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t.shareText(res.code, link))}">${t.shareWa}</a>
         </div>

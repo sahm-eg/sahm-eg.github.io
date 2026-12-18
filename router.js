@@ -15,6 +15,7 @@
     faq: ["faq"],
     contact: ["order"],
     track: ["trackPage"],
+    account: ["accountPage"],
     team: ["teamPage"],
   };
   const ALL_SECTIONS = Array.from(new Set(Object.values(PAGE_SECTIONS).flat()));
@@ -52,6 +53,7 @@
       faq: nav.faq,
       contact: nav.contact,
       track: nav.track,
+      account: lang() === "ar" ? "حسابي" : "My account",
       team: nav.team,
     }[route.page];
   }
