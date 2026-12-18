@@ -13,7 +13,7 @@ window.SAHM_CONFIG = {
   // بيانات التواصل
   whatsappNumber: "201131679057", // رقم الواتساب بكود الدولة بدون + أو مسافات
   displayPhone: "+20 113 167 9057",
-  email: "", // اتركه فارغاً لإخفاء البريد من الموقع، أو ضع بريدك الحقيقي
+  email: "sahmdigital79@gmail.com", // اتركه فارغاً لإخفاء البريد من الموقع
   location: {
     ar: "نعمل عن بُعد — نخدم العملاء في كل مكان",
     en: "Remote Worldwide — Serving Clients Globally",
