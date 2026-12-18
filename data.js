@@ -369,8 +369,8 @@ window.SAHM_CONTENT = {
           a: "نوفر تعديلات مرنة ضمن نطاق المتفق عليه لضمان رضاك الكامل عن النتيجة النهائية (عادة جولتا مراجعة مجانية للخدمات المكتبية والتصاميم).",
         },
         {
-          q: "ما طرق الدفع المتاحة؟",
-          a: "يمكن الدفع عبر التحويل البنكي، إنستاباي، المحافظ الإلكترونية (مثل فودافون كاش)، أو باي بال للعملاء الدوليين. نتفق معك على الأنسب قبل البدء.",
+          q: "كيف يتم الدفع؟",
+          a: "الدفع بالاتفاق مع العميل: نحدد معك طريقة الدفع والموعد المناسب لك قبل البدء في التنفيذ.",
         },
         {
           q: "هل تقدمون المواقع والتطبيقات بالعربي والإنجليزي؟",
@@ -389,9 +389,7 @@ window.SAHM_CONTENT = {
       phoneLabel: "الهاتف / واتساب",
       emailLabel: "البريد الإلكتروني",
       locationLabel: "نطاق العمل",
-      paymentsLabel: "طرق الدفع المتاحة:",
       socialLabel: "تابعنا على",
-      payments: ["إنستاباي", "تحويل بنكي", "محفظة إلكترونية", "PayPal"],
       form: {
         nameLabel: "الاسم الكامل",
         namePlaceholder: "مثال: أحمد محمد",
@@ -783,8 +781,8 @@ window.SAHM_CONTENT = {
           a: "Flexible revisions within the agreed scope are included so the final deliverable meets your expectations.",
         },
         {
-          q: "What payment methods do you accept?",
-          a: "Bank transfer, InstaPay, mobile wallets, or PayPal. We agree on the most suitable option before we start.",
+          q: "How does payment work?",
+          a: "Payment is arranged directly with the client: we agree on the payment method and timing that suit you before we start.",
         },
         {
           q: "Can you build websites and apps in both Arabic and English?",
@@ -803,9 +801,7 @@ window.SAHM_CONTENT = {
       phoneLabel: "Phone / WhatsApp",
       emailLabel: "Email",
       locationLabel: "Availability",
-      paymentsLabel: "Accepted Payments:",
       socialLabel: "Follow us on",
-      payments: ["InstaPay", "Bank Transfer", "Mobile Wallet", "PayPal"],
       form: {
         nameLabel: "Full Name",
         namePlaceholder: "e.g., Alex Morgan",

@@ -422,7 +422,6 @@
     byId("phoneLabel").textContent = t.orderSection.phoneLabel;
     byId("emailLabel").textContent = t.orderSection.emailLabel;
     byId("locationLabel").textContent = t.orderSection.locationLabel;
-    byId("paymentsLabel").textContent = t.orderSection.paymentsLabel;
 
     const waHref = buildWhatsAppUrl(
       currentLang === "ar"
@@ -458,9 +457,6 @@
     document.querySelector(".social-block").hidden = !socialHtml;
 
     byId("contactLocation").textContent = cfg.location[currentLang];
-    byId("paymentsTags").innerHTML = t.orderSection.payments
-      .map((p) => `<span class="payment-pill">${p}</span>`)
-      .join("");
 
     const f = t.orderSection.form;
     byId("nameLabel").textContent = f.nameLabel;
