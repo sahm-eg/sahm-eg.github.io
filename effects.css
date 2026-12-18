@@ -6,6 +6,59 @@ section[id] {
   scroll-margin-top: 72px;
 }
 
+[hidden] {
+  display: none !important;
+}
+
+/* روابط السوشيال */
+.social-block {
+  margin-bottom: 20px;
+}
+
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.social-link svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.social-link:hover,
+.social-link:focus-visible {
+  transform: translateY(-3px);
+  color: #ffffff;
+  border-color: transparent;
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+}
+
+.social-link[aria-label="Instagram"]:hover,
+.social-link[aria-label="Instagram"]:focus-visible {
+  background: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af);
+}
+
+.social-links-footer .social-link {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+}
+
 :where(a, button, input, select, textarea):focus-visible {
   outline: 2px solid #38bdf8;
   outline-offset: 3px;

@@ -10,10 +10,10 @@ window.SAHM_CONFIG = {
   brandName: "SAHM",
   defaultLang: "ar", // "ar" للعربية أو "en" للإنجليزية
 
-  // بيانات التواصل الافتراضية (استبدلها ببياناتك الحقيقية لاحقاً)
-  whatsappNumber: "201000000000", // رقم الواتساب بكود الدولة بدون + أو مسافات
-  displayPhone: "+20 100 000 0000",
-  email: "contact@sahm-digital.example",
+  // بيانات التواصل
+  whatsappNumber: "201131679057", // رقم الواتساب بكود الدولة بدون + أو مسافات
+  displayPhone: "+20 113 167 9057",
+  email: "", // اتركه فارغاً لإخفاء البريد من الموقع، أو ضع بريدك الحقيقي
   location: {
     ar: "نعمل عن بُعد — نخدم العملاء في كل مكان",
     en: "Remote Worldwide — Serving Clients Globally",
@@ -21,9 +21,8 @@ window.SAHM_CONFIG = {
 
   // روابط حساباتك (ضع الرابط مكان #)
   social: {
-    linkedin: "#",
-    behance: "#",
-    github: "#",
+    instagram: "https://www.instagram.com/sah.m515/",
+    facebook: "https://www.facebook.com/share/1Ci6DMr1vc/",
   },
 
   // اختياري: ضع رابط Formspree أو Webhook لاستقبال طلبات الفورم مباشرة على الإيميل
@@ -271,7 +270,7 @@ window.SAHM_CONTENT = {
       eyebrow: "نماذج الأعمال",
       title: "لمحة مما نقدمه في SAHM",
       subtitle:
-        "نماذج توضيحية قابلة للاستبدال بأعمالك الفعلية لعرض مستوى التنسيق والجودة للعملاء.",
+        "نماذج توضيحية لمستوى التنسيق والجودة التي نقدمها. اضغط على أي كارت لرؤية التفاصيل.",
       filters: {
         all: "الكل",
         business: "أعمال ومحتوى",
@@ -367,7 +366,7 @@ window.SAHM_CONTENT = {
         },
         {
           q: "ما طرق الدفع المتاحة؟",
-          a: "يمكن الدفع عبر التحويل البنكي، إنستاباي، المحافظ الإلكترونية (مثل فودافون كاش)، أو باي بال للعملاء الدوليين — ويمكنك تعديل هذه القائمة بسهولة في الإعدادات.",
+          a: "يمكن الدفع عبر التحويل البنكي، إنستاباي، المحافظ الإلكترونية (مثل فودافون كاش)، أو باي بال للعملاء الدوليين. نتفق معك على الأنسب قبل البدء.",
         },
         {
           q: "هل تقدمون المواقع والتطبيقات بالعربي والإنجليزي؟",
@@ -382,11 +381,12 @@ window.SAHM_CONTENT = {
         "املأ البيانات التالية وسنتواصل معك خلال ساعات بتفاصيل السعر والمدة المناسبة.",
       directTitle: "أو تواصل معنا مباشرة",
       directDesc:
-        "البيانات المعروضة حالياً افتراضية ويمكنك تعديلها من ملف data.js في ثوانٍ.",
+        "راسلنا على واتساب أو عبر صفحاتنا على إنستجرام وفيسبوك، ونرد عليك في أقرب وقت.",
       phoneLabel: "الهاتف / واتساب",
       emailLabel: "البريد الإلكتروني",
       locationLabel: "نطاق العمل",
-      paymentsLabel: "طرق الدفع المتاحة (قابلة للتعديل):",
+      paymentsLabel: "طرق الدفع المتاحة:",
+      socialLabel: "تابعنا على",
       payments: ["إنستاباي", "تحويل بنكي", "محفظة إلكترونية", "PayPal"],
       form: {
         nameLabel: "الاسم الكامل",
@@ -417,7 +417,7 @@ window.SAHM_CONTENT = {
         whatsappBtn: "إرسال عبر واتساب مباشرة",
         successTitle: "تم تجهيز طلبك بنجاح!",
         successMsg:
-          "ملاحظة: لأن الموقع يعمل حالياً بنسخة ثابتة بدون خادم خلفي، يمكنك إرسال هذا الطلب مباشرة عبر الواتساب بضغطة زر أو ربط formEndpoint في ملف data.js لاستقباله على بريدك.",
+          "أرسل طلبك الآن عبر واتساب بضغطة واحدة ليصلنا مباشرة، وسنرد عليك في أقرب وقت.",
         resetBtn: "إرسال طلب آخر",
       },
     },
@@ -672,7 +672,7 @@ window.SAHM_CONTENT = {
       eyebrow: "Portfolio",
       title: "A Glimpse of What SAHM Delivers",
       subtitle:
-        "Placeholder showcase items ready to be swapped with your real client projects.",
+        "Illustrative samples of the formatting and quality we deliver. Tap any card to see the details.",
       filters: {
         all: "All",
         business: "Business & Content",
@@ -774,7 +774,7 @@ window.SAHM_CONTENT = {
         },
         {
           q: "What payment methods do you accept?",
-          a: "Bank transfer, InstaPay, mobile wallets, or PayPal—and you can customize these anytime in data.js.",
+          a: "Bank transfer, InstaPay, mobile wallets, or PayPal. We agree on the most suitable option before we start.",
         },
         {
           q: "Can you build websites and apps in both Arabic and English?",
@@ -789,11 +789,12 @@ window.SAHM_CONTENT = {
         "Fill out the brief below and we will get back to you promptly with pricing and timeline details.",
       directTitle: "Or Reach Out Directly",
       directDesc:
-        "The contact details below are placeholders and can be updated anytime in data.js.",
+        "Message us on WhatsApp or through our Instagram and Facebook pages, and we will reply as soon as possible.",
       phoneLabel: "Phone / WhatsApp",
       emailLabel: "Email",
       locationLabel: "Availability",
-      paymentsLabel: "Accepted Payments (Editable):",
+      paymentsLabel: "Accepted Payments:",
+      socialLabel: "Follow us on",
       payments: ["InstaPay", "Bank Transfer", "Mobile Wallet", "PayPal"],
       form: {
         nameLabel: "Full Name",
@@ -824,7 +825,7 @@ window.SAHM_CONTENT = {
         whatsappBtn: "Send via WhatsApp Directly",
         successTitle: "Your request is ready!",
         successMsg:
-          "Note: Since this site currently runs as a static template without a backend server, you can send this brief directly via WhatsApp in one click or configure formEndpoint in data.js.",
+          "Send your brief now through WhatsApp in one click so it reaches us directly, and we will reply as soon as possible.",
         resetBtn: "Submit Another Request",
       },
     },
