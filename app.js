@@ -23,18 +23,7 @@
   let modalReturnFocus = null;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const ICONS = {
-    languages: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>`,
-    table: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>`,
-    "file-text": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>`,
-    presentation: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h20v14H2zM12 17v4M8 21h8M7 10l3-3 3 3 4-4"/></svg>`,
-    globe: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
-    smartphone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>`,
-    shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-    zap: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
-    layers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
-    message: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
-  };
+  const ICONS = window.SAHM_ICONS || {};
 
   function byId(id) {
     return document.getElementById(id);
@@ -44,6 +33,18 @@
     const cleanNum = String(cfg.whatsappNumber || "").replace(/[^\d]/g, "");
     const encoded = encodeURIComponent(message || "");
     return `https://wa.me/${cleanNum}${encoded ? `?text=${encoded}` : ""}`;
+  }
+
+  // مفاتيح أقسام الخدمات بالترتيب المعرّف في البيانات
+  // (قاعدة البيانات لا تحفظ ترتيب مفاتيح الكائنات، لذلك الترتيب مخزّن صراحةً في categoryOrder)
+  function categoryKeys(t) {
+    const sv = t.servicesSection || {};
+    const cats = sv.categories || {};
+    const order = (sv.categoryOrder || []).filter((k) => cats[k]);
+    Object.keys(cats).forEach((k) => {
+      if (!order.includes(k)) order.push(k);
+    });
+    return order;
   }
 
   function getNested(obj, path) {
@@ -193,33 +194,25 @@
 
     renderHeroStage(t);
 
-    const businessItems = t.servicesSection.items.filter((s) => s.category === "business");
-    const techItems = t.servicesSection.items.filter((s) => s.category === "tech");
-
-    byId("showcaseTracks").innerHTML = `
+    // المسارات تُبنى من الأقسام المعرّفة (يمكن إضافة قسم جديد من لوحة الأدمن)
+    byId("showcaseTracks").innerHTML = categoryKeys(t)
+      .map((key) => {
+        const catItems = t.servicesSection.items.filter((s) => s.category === key);
+        if (!catItems.length) return "";
+        return `
       <div class="track-box">
-        <h3>${t.servicesSection.categories.business.title}</h3>
+        <h3>${t.servicesSection.categories[key].title}</h3>
         <div class="track-pills">
-          ${businessItems
+          ${catItems
             .map(
               (i) =>
                 `<button type="button" class="track-pill" data-jump-service="${i.id}" data-jump-cat="${i.category}">${i.title}</button>`
             )
             .join("")}
         </div>
-      </div>
-      <div class="track-box">
-        <h3>${t.servicesSection.categories.tech.title}</h3>
-        <div class="track-pills">
-          ${techItems
-            .map(
-              (i) =>
-                `<button type="button" class="track-pill" data-jump-service="${i.id}" data-jump-cat="${i.category}">${i.title}</button>`
-            )
-            .join("")}
-        </div>
-      </div>
-    `;
+      </div>`;
+      })
+      .join("");
 
     byId("heroStats").innerHTML = t.hero.stats
       .map(
@@ -246,7 +239,8 @@
     byId("servicesTitle").textContent = t.servicesSection.title;
     byId("servicesSubtitle").textContent = t.servicesSection.subtitle;
 
-    const tabKeys = ["all", "business", "tech"];
+    const tabKeys = ["all"].concat(categoryKeys(t));
+    if (!tabKeys.includes(activeServiceTab)) activeServiceTab = "all";
     byId("serviceTabs").innerHTML = tabKeys
       .map(
         (key) => `
@@ -256,7 +250,7 @@
           data-service-tab="${key}"
           role="tab"
           aria-selected="${activeServiceTab === key}"
-        >${t.servicesSection.tabs[key]}</button>
+        >${t.servicesSection.tabs[key] || t.servicesSection.categories[key].title}</button>
       `
       )
       .join("");
@@ -337,7 +331,8 @@
     byId("portfolioTitle").textContent = t.portfolioSection.title;
     byId("portfolioSubtitle").textContent = t.portfolioSection.subtitle;
 
-    const filterKeys = ["all", "business", "tech"];
+    const filterKeys = ["all"].concat(categoryKeys(t));
+    if (!filterKeys.includes(activePortfolioTab)) activePortfolioTab = "all";
     byId("portfolioTabs").innerHTML = filterKeys
       .map(
         (key) => `
@@ -347,7 +342,7 @@
           data-portfolio-tab="${key}"
           role="tab"
           aria-selected="${activePortfolioTab === key}"
-        >${t.portfolioSection.filters[key]}</button>
+        >${t.portfolioSection.filters[key] || (t.servicesSection.categories[key] && t.servicesSection.categories[key].title) || key}</button>
       `
       )
       .join("");
@@ -990,6 +985,7 @@
   // واجهة صغيرة يستخدمها الراوتر والشات
   window.SAHM_API = {
     ICONS,
+    rerender: renderAll, // تُستدعى بعد وصول محتوى جديد من لوحة الأدمن
     getLang: () => currentLang,
     getContent: () => content[currentLang],
     buildWhatsAppUrl,

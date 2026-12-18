@@ -198,6 +198,8 @@
         p_links: o.links || null,
         p_lang: o.lang || "ar",
       }),
+    // المحتوى المنشور من لوحة الأدمن (عام للجميع). known = رقم النسخة المخزّنة عند الزائر
+    getSiteContent: (known) => pub("get_site_content", { p_known: known == null ? null : known }),
     getOrder: (code, secret) => pub("get_order", { p_code: code, p_secret: secret }),
     sendMessage: (code, secret, body) => pub("client_send_message", { p_code: code, p_secret: secret, p_body: body }),
     cancelOrder: (code, secret) => pub("client_cancel_order", { p_code: code, p_secret: secret }),
@@ -220,6 +222,15 @@
           p_delivery: extra && extra.delivery !== undefined ? extra.delivery : null,
         }),
       sendMessage: (id, body) => team("team_send_message", { p_id: id, p_body: body }),
+      // إدارة محتوى الموقع (لوحة الأدمن)
+      saveSite: (value, expectedVersion) =>
+        team("admin_save_site_content", {
+          p_value: value,
+          p_expected: expectedVersion == null ? null : expectedVersion,
+        }),
+      siteHistory: () => team("admin_site_history", {}),
+      restoreSite: (id) => team("admin_restore_site_content", { p_id: id }),
+      resetSite: () => team("admin_reset_site_content", {}),
     },
   };
 })();

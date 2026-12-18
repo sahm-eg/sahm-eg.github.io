@@ -131,16 +131,28 @@
               <ul class="svc-checks">${list(item.deliverables)}</ul>
             </section>
 
-            <div class="svc-two" data-reveal>
-              <section class="svc-block">
+            ${
+              (extra.idealFor || []).length || (extra.youProvide || []).length
+                ? `<div class="svc-two" data-reveal>
+              ${
+                (extra.idealFor || []).length
+                  ? `<section class="svc-block">
                 <h2>${labels.idealFor}</h2>
                 <ul class="svc-checks">${list(extra.idealFor)}</ul>
-              </section>
-              <section class="svc-block">
+              </section>`
+                  : ""
+              }
+              ${
+                (extra.youProvide || []).length
+                  ? `<section class="svc-block">
                 <h2>${labels.youProvide}</h2>
                 <ul class="svc-checks">${list(extra.youProvide)}</ul>
-              </section>
-            </div>
+              </section>`
+                  : ""
+              }
+            </div>`
+                : ""
+            }
 
             <section class="svc-block" data-reveal>
               <h2>${labels.steps}</h2>
