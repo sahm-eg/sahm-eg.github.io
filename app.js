@@ -471,6 +471,8 @@
     byId("timelineLabel").textContent = f.timelineLabel;
     byId("detailsLabel").textContent = f.detailsLabel;
     byId("projectDetails").placeholder = f.detailsPlaceholder;
+    byId("linksLabel").textContent = f.linksLabel;
+    byId("clientLinks").placeholder = f.linksPlaceholder;
     byId("submitBtn").textContent = f.submitBtn;
     byId("whatsappFormBtn").textContent = f.whatsappBtn;
     byId("successTitle").textContent = f.successTitle;
@@ -929,6 +931,35 @@
       return;
     }
 
+    // مع ربط قاعدة البيانات: يُرفع الطلب للموقع ويبقى "قيد الانتظار" لحين موافقة الفريق
+    if (window.SAHM_BACKEND && window.SAHM_BACKEND.enabled() && window.SAHM_ORDERS) {
+      const btn = byId("submitBtn");
+      const original = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = currentLang === "ar" ? "جارٍ رفع طلبك…" : "Submitting…";
+      try {
+        const res = await window.SAHM_ORDERS.submit({
+          name,
+          contact,
+          service: byId("serviceSelect").value,
+          timeline: byId("timelineSelect").value,
+          details,
+          links: byId("clientLinks").value.trim(),
+        });
+        byId("orderForm").hidden = true;
+        byId("formSuccess").hidden = false;
+        window.SAHM_ORDERS.showSuccess(res);
+        document.dispatchEvent(new CustomEvent("sahm:form-success"));
+      } catch (err) {
+        errorEl.textContent = window.SAHM_ORDERS.errorText(err);
+        errorEl.hidden = false;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = original;
+      }
+      return;
+    }
+
     if (cfg.formEndpoint) {
       try {
         await fetch(cfg.formEndpoint, {
@@ -954,6 +985,7 @@
   });
 
   byId("resetFormBtn").addEventListener("click", () => {
+    if (window.SAHM_ORDERS) window.SAHM_ORDERS.clearSuccess();
     byId("orderForm").reset();
     byId("formSuccess").hidden = true;
     byId("orderForm").hidden = false;

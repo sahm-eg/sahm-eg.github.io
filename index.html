@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="effects.css?v=5" />
     <link rel="stylesheet" href="design.css?v=2" />
     <link rel="stylesheet" href="chat.css?v=1" />
+    <link rel="stylesheet" href="orders.css?v=1" />
   </head>
   <body>
     <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -41,6 +42,7 @@
           <a href="#/process" data-route="process" data-i18n="nav.process">آلية العمل</a>
           <a href="#/portfolio" data-route="portfolio" data-i18n="nav.portfolio">أعمالنا</a>
           <a href="#/faq" data-route="faq" data-i18n="nav.faq">الأسئلة الشائعة</a>
+          <a href="#/track" data-route="track" class="nav-track"><span data-i18n="nav.track">تتبّع طلبك</span><span class="nav-badge" id="navTrackBadge" hidden></span></a>
           <a href="#/contact" data-route="contact" class="nav-cta-mobile" data-i18n="nav.contact">اطلب خدمة</a>
         </nav>
 
@@ -203,6 +205,8 @@
 
       <!-- Single Service Page (يُبنى بواسطة router.js) -->
       <section class="section service-page" id="servicePage" data-page="service" hidden></section>
+      <section class="section track-page" id="trackPage" data-page="track" hidden></section>
+      <section class="section team-page" id="teamPage" data-page="team" hidden></section>
 
       <!-- Why SAHM Section -->
       <section class="section section-tinted" id="why" data-page="process">
@@ -319,6 +323,11 @@
                 <textarea id="projectDetails" name="details" rows="4" required></textarea>
               </div>
 
+              <div class="form-group">
+                <label for="clientLinks" id="linksLabel"></label>
+                <input type="url" id="clientLinks" name="links" dir="ltr" inputmode="url" />
+              </div>
+
               <div class="form-error" id="formError" role="alert" hidden></div>
 
               <div class="form-actions">
@@ -335,6 +344,7 @@
               <div class="success-icon" aria-hidden="true">✓</div>
               <h3 id="successTitle"></h3>
               <p id="successMsg"></p>
+              <div id="orderTrackBox" class="track-box" hidden></div>
               <div class="success-actions">
                 <a href="#" target="_blank" rel="noopener" class="btn btn-whatsapp" id="successWaLink"></a>
                 <button type="button" class="btn btn-outline-dark" id="resetFormBtn"></button>
@@ -367,6 +377,8 @@
             <li><a href="#/portfolio" data-i18n="nav.portfolio"></a></li>
             <li><a href="#/faq" data-i18n="nav.faq"></a></li>
             <li><a href="#/contact" data-i18n="nav.contact"></a></li>
+            <li><a href="#/track" data-i18n="nav.track"></a></li>
+            <li><a href="#/team" class="footer-team-link" data-i18n="nav.team"></a></li>
           </ul>
         </div>
 
@@ -415,11 +427,15 @@
       </div>
     </div>
 
-    <script src="data.js?v=4"></script>
+    <script src="data.js?v=5"></script>
     <script src="service-pages.js?v=1"></script>
-    <script src="app.js?v=5"></script>
+    <script src="config.js?v=1"></script>
+    <script src="backend.js?v=1"></script>
+    <script src="app.js?v=6"></script>
     <script src="effects.js?v=3"></script>
-    <script src="router.js?v=1"></script>
-    <script src="chat.js?v=1"></script>
+    <script src="router.js?v=2"></script>
+    <script src="orders.js?v=2"></script>
+    <script src="team.js?v=1"></script>
+    <script src="chat.js?v=2"></script>
   </body>
 </html>

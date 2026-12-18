@@ -14,6 +14,8 @@
     portfolio: ["portfolio"],
     faq: ["faq"],
     contact: ["order"],
+    track: ["trackPage"],
+    team: ["teamPage"],
   };
   const ALL_SECTIONS = Array.from(new Set(Object.values(PAGE_SECTIONS).flat()));
   const NAV_FOR_PAGE = { service: "services" };
@@ -27,6 +29,7 @@
     const parts = raw.split("/").filter(Boolean).map(decodeURIComponent);
     const first = parts[0] || "home";
     if (first === "services" && parts[1]) return { page: "service", id: parts[1] };
+    if (first === "track") return { page: "track", id: parts[1] ? parts[1].toUpperCase() : "", key: parts[2] || "" };
     if (PAGE_SECTIONS[first] && first !== "service") return { page: first };
     return { page: "home" };
   }
@@ -41,7 +44,16 @@
       const item = findService(route.id);
       return item ? item.title : sp().labels.notFoundTitle;
     }
-    return { home: null, services: nav.services, process: nav.process, portfolio: nav.portfolio, faq: nav.faq, contact: nav.contact }[route.page];
+    return {
+      home: null,
+      services: nav.services,
+      process: nav.process,
+      portfolio: nav.portfolio,
+      faq: nav.faq,
+      contact: nav.contact,
+      track: nav.track,
+      team: nav.team,
+    }[route.page];
   }
 
   /* ---------- Breadcrumbs ---------- */
@@ -249,6 +261,8 @@
   window.addEventListener("hashchange", () => applyRoute(false));
   // بعد تبديل اللغة أعد بناء الصفحة الحالية بدون القفز للأعلى
   document.addEventListener("sahm:rendered", () => applyRoute(true));
+
+  window.SAHM_ROUTER = { parseHash };
 
   document.addEventListener("click", (e) => {
     const orderBtn = e.target.closest("[data-svc-order]");

@@ -1,0 +1,225 @@
+/* SAHM — طبقة الاتصال بـ Supabase (بدون أي مكتبات خارجية)
+   كل العمليات عبر دوال RPC المحمية؛ لا يوجد وصول مباشر للجداول. */
+(function () {
+  const cfg = window.SAHM_BACKEND_CONFIG || {};
+  const URL_BASE = String(cfg.supabaseUrl || "").replace(/\/+$/, "");
+  const KEY = String(cfg.supabaseKey || "");
+  const enabled = () => Boolean(URL_BASE && KEY);
+
+  /* ---------- تخزين محلي آمن ---------- */
+  const store = {
+    get(k, d) {
+      try {
+        const v = localStorage.getItem(k);
+        return v ? JSON.parse(v) : d;
+      } catch (_) {
+        return d;
+      }
+    },
+    set(k, v) {
+      try {
+        localStorage.setItem(k, JSON.stringify(v));
+      } catch (_) {}
+    },
+    del(k) {
+      try {
+        localStorage.removeItem(k);
+      } catch (_) {}
+    },
+  };
+
+  /* ---------- طلب شبكة مع مهلة ---------- */
+  async function http(url, options) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);
+    let res;
+    try {
+      res = await fetch(url, { ...options, signal: ctrl.signal });
+    } catch (_) {
+      const e = new Error("network");
+      e.code = "network";
+      throw e;
+    } finally {
+      clearTimeout(timer);
+    }
+    let data = null;
+    const text = await res.text();
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch (_) {
+        data = null;
+      }
+    }
+    if (!res.ok) {
+      const msg = (data && (data.message || data.error_description || data.msg || data.error)) || res.statusText || "error";
+      const e = new Error(msg);
+      e.code = msg;
+      e.status = res.status;
+      throw e;
+    }
+    return data;
+  }
+
+  /* ---------- جلسة التيم ---------- */
+  const SESSION_KEY = "sahm_team_session_v1";
+  const session = {
+    get: () => store.get(SESSION_KEY, null),
+    set: (s) => store.set(SESSION_KEY, s),
+    clear: () => store.del(SESSION_KEY),
+  };
+
+  function authHeaders(token) {
+    return { "Content-Type": "application/json", apikey: KEY, Authorization: "Bearer " + token };
+  }
+
+  function saveTokens(data, email) {
+    const s = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: Date.now() + (Number(data.expires_in) || 3600) * 1000,
+      email: (data.user && data.user.email) || email || "",
+    };
+    session.set(s);
+    return s;
+  }
+
+  async function teamLogin(email, password) {
+    const data = await http(`${URL_BASE}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: authHeaders(KEY),
+      body: JSON.stringify({ email, password }),
+    });
+    const s = saveTokens(data, email);
+    // تأكد أن الحساب ضمن التيم فعلاً
+    try {
+      await rpcRaw("team_list_orders", {}, s.access_token);
+    } catch (e) {
+      session.clear();
+      if (e.code === "forbidden") {
+        const err = new Error("forbidden");
+        err.code = "forbidden";
+        throw err;
+      }
+      throw e;
+    }
+    return s;
+  }
+
+  async function teamToken() {
+    let s = session.get();
+    if (!s) {
+      const e = new Error("auth");
+      e.code = "auth";
+      throw e;
+    }
+    if (s.expires_at - Date.now() < 60000) {
+      try {
+        const data = await http(`${URL_BASE}/auth/v1/token?grant_type=refresh_token`, {
+          method: "POST",
+          headers: authHeaders(KEY),
+          body: JSON.stringify({ refresh_token: s.refresh_token }),
+        });
+        s = saveTokens(data, s.email);
+      } catch (e) {
+        if (e.code === "network") throw e;
+        session.clear();
+        const err = new Error("auth");
+        err.code = "auth";
+        throw err;
+      }
+    }
+    return s.access_token;
+  }
+
+  function teamLogout() {
+    session.clear();
+  }
+
+  /* ---------- RPC ---------- */
+  function rpcRaw(fn, args, token) {
+    return http(`${URL_BASE}/rest/v1/rpc/${fn}`, {
+      method: "POST",
+      headers: authHeaders(token || KEY),
+      body: JSON.stringify(args || {}),
+    });
+  }
+
+  const pub = (fn, args) => {
+    if (!enabled()) return Promise.reject(Object.assign(new Error("disabled"), { code: "disabled" }));
+    return rpcRaw(fn, args, KEY);
+  };
+  const team = async (fn, args) => {
+    if (!enabled()) throw Object.assign(new Error("disabled"), { code: "disabled" });
+    const token = await teamToken();
+    try {
+      return await rpcRaw(fn, args, token);
+    } catch (e) {
+      if (e.status === 401) {
+        session.clear();
+        throw Object.assign(new Error("auth"), { code: "auth" });
+      }
+      throw e;
+    }
+  };
+
+  /* ---------- طلبات هذا الجهاز ---------- */
+  const MY_KEY = "sahm_my_orders_v1";
+  const SEEN_KEY = "sahm_seen_v1";
+  const my = {
+    list: () => store.get(MY_KEY, []),
+    add(entry) {
+      const list = my.list().filter((o) => o.code !== entry.code);
+      list.unshift(entry);
+      store.set(MY_KEY, list.slice(0, 30));
+    },
+    find: (code) => my.list().find((o) => o.code === code) || null,
+    remove(code) {
+      store.set(MY_KEY, my.list().filter((o) => o.code !== code));
+    },
+    getSeen: () => store.get(SEEN_KEY, {}),
+    setSeen(code, sig) {
+      const seen = my.getSeen();
+      seen[code] = sig;
+      store.set(SEEN_KEY, seen);
+    },
+  };
+
+  window.SAHM_BACKEND = {
+    enabled,
+    my,
+    createOrder: (o) =>
+      pub("create_order", {
+        p_name: o.name,
+        p_contact: o.contact,
+        p_service: o.service,
+        p_timeline: o.timeline || null,
+        p_details: o.details,
+        p_links: o.links || null,
+        p_lang: o.lang || "ar",
+      }),
+    getOrder: (code, secret) => pub("get_order", { p_code: code, p_secret: secret }),
+    sendMessage: (code, secret, body) => pub("client_send_message", { p_code: code, p_secret: secret, p_body: body }),
+    cancelOrder: (code, secret) => pub("client_cancel_order", { p_code: code, p_secret: secret }),
+    rateOrder: (code, secret, rating, review) =>
+      pub("client_rate_order", { p_code: code, p_secret: secret, p_rating: rating, p_review: review || null }),
+    team: {
+      session: session.get,
+      isLoggedIn: () => Boolean(session.get()),
+      login: teamLogin,
+      logout: teamLogout,
+      listOrders: () => team("team_list_orders", {}),
+      getOrder: (id) => team("team_get_order", { p_id: id }),
+      setStatus: (id, status, extra) =>
+        team("team_set_status", {
+          p_id: id,
+          p_status: status,
+          p_note: extra && extra.note !== undefined ? extra.note : null,
+          p_quote: extra && extra.quote !== undefined ? extra.quote : null,
+          p_due: extra && extra.due !== undefined ? extra.due : null,
+          p_delivery: extra && extra.delivery !== undefined ? extra.delivery : null,
+        }),
+      sendMessage: (id, body) => team("team_send_message", { p_id: id, p_body: body }),
+    },
+  };
+})();

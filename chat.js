@@ -51,6 +51,14 @@
       orderSendWa: "أرسل الطلب عبر واتساب",
       orderOpenForm: "أكمل في صفحة الطلب",
       orderNew: "طلب جديد",
+      orderDoneOnline:
+        "تم تجهيز طلبك ✓\nاضغط «ارفع الطلب الآن» ليصل فريقنا ويكون قيد الانتظار لحين مراجعته والموافقة عليه، وبعدها نناقش التفاصيل معك في شات الطلب.",
+      orderSubmit: "ارفع الطلب الآن",
+      orderSubmitting: "جارٍ رفع طلبك…",
+      orderSubmitted: (code) =>
+        `تم رفع طلبك ✓\nكود الطلب: ${code}\nحالته الآن «قيد الانتظار» لحين مراجعة الفريق. احتفظ بالكود وتابع حالته وتحدث معنا من صفحة التتبع.`,
+      orderSubmitError: "تعذّر رفع الطلب الآن. تأكد من الاتصال وحاول مرة أخرى، أو أرسله عبر واتساب.",
+      orderTrack: "تتبّع طلبك",
       brief: (d) =>
         [
           "مرحباً SAHM، لدي طلب خدمة جديد (من شات الموقع):",
@@ -105,6 +113,14 @@
       orderSendWa: "Send request on WhatsApp",
       orderOpenForm: "Finish on the request page",
       orderNew: "New request",
+      orderDoneOnline:
+        "Your request is ready ✓\nTap “Submit request now” to send it to our team. It will be pending until we review and approve it, then we discuss the details with you in the order chat.",
+      orderSubmit: "Submit request now",
+      orderSubmitting: "Submitting your request…",
+      orderSubmitted: (code) =>
+        `Your request is in ✓\nOrder code: ${code}\nIts status is “Pending” until the team reviews it. Keep the code and track it, and chat with us, from the tracking page.`,
+      orderSubmitError: "We couldn't submit your request right now. Check your connection and try again, or send it via WhatsApp.",
+      orderTrack: "Track your order",
       brief: (d) =>
         [
           "Hello SAHM, I have a new service request (from the site chat):",
@@ -464,7 +480,9 @@
       const data = flow.data;
       state.flow = null;
       save();
-      return botSay(t.orderDone, [
+      const online = Boolean(window.SAHM_BACKEND && window.SAHM_BACKEND.enabled() && window.SAHM_ORDERS);
+      return botSay(online ? t.orderDoneOnline : t.orderDone, [
+        ...(online ? [{ kind: "submit-order", value: JSON.stringify(data), label: t.orderSubmit, tone: "primary" }] : []),
         { kind: "link", href: api.buildWhatsAppUrl(t.brief(data)), label: t.orderSendWa, tone: "wa" },
         { kind: "prefill", value: JSON.stringify(data), label: t.orderOpenForm },
         { kind: "topic", value: "order", label: t.orderNew },
@@ -599,6 +617,29 @@
       botSay(T().orderDetails);
     } else if (kind === "cancel") {
       cancelFlow();
+    } else if (kind === "submit-order") {
+      let data;
+      try {
+        data = JSON.parse(value);
+      } catch (_) {
+        return;
+      }
+      target.disabled = true;
+      botSay(T().orderSubmitting, [], 200);
+      window.SAHM_ORDERS.submit({
+        name: data.name,
+        contact: data.contact,
+        service: data.service,
+        details: data.details,
+        links: "",
+        timeline: "",
+      }).then(
+        (res) => botSay(T().orderSubmitted(res.code), [{ kind: "link", href: `#/track/${res.code}`, label: T().orderTrack, tone: "primary" }], 250),
+        () => {
+          target.disabled = false;
+          botSay(T().orderSubmitError, [], 250);
+        }
+      );
     } else if (kind === "prefill") {
       try {
         const data = JSON.parse(value);
