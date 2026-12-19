@@ -53,7 +53,7 @@ window.SAHM_CONTENT = {
       titleStart: "نُطلق أعمالك بسرعة ودقة",
       titleHighlight: "السهم",
       subtitle:
-        "في SAHM نحول أفكارك ومهامك اليومية إلى نتائج احترافية؛ من الترجمة وتنظيم البيانات والتقارير وعروض الباوربوينت، حتى تصميم المواقع والتطبيقات.",
+        "في SAHM نحول أفكارك ومهامك اليومية إلى نتائج احترافية؛ من الترجمة وتنظيم البيانات والتقارير وعروض الباوربوينت وتصميم الجرافيك، حتى تصميم المواقع والتطبيقات.",
       primaryCta: "اطلب خدمتك الآن",
       secondaryCta: "استعرض الخدمات",
       trustPoints: [
@@ -92,11 +92,12 @@ window.SAHM_CONTENT = {
         "إدخال وتنظيم البيانات",
         "كتابة وتنسيق التقارير",
         "تصميم عروض الباوربوينت",
+        "تصميم الجرافيك والهوية البصرية",
         "تصميم وتطوير المواقع",
         "تصميم وبناء التطبيقات",
       ],
       stats: [
-        { value: "6", label: "خدمات متكاملة" },
+        { value: "7", label: "خدمات متكاملة" },
         { value: "24h", label: "سرعة الرد المبدئي" },
         { value: "100%", label: "التزام بالخصوصية" },
       ],
@@ -108,7 +109,7 @@ window.SAHM_CONTENT = {
         "قسّمنا خدماتنا لمسارين واضحين لتسهيل اختيار الخدمة المناسبة لمشروعك. افتح أي خدمة لترى تفاصيلها كاملة.",
       detailsBtn: "عرض التفاصيل",
       tabs: {
-        all: "كل الخدمات (6)",
+        all: "كل الخدمات (7)",
         business: "خدمات الأعمال والمحتوى",
         tech: "تصميم المواقع والتطبيقات",
       },
@@ -185,6 +186,21 @@ window.SAHM_CONTENT = {
             "ملف PPTX مفتوح المصدر + PDF",
           ],
           turnaround: "2 – 4 أيام",
+        },
+        {
+          id: "graphic-design",
+          category: "business",
+          icon: "pen",
+          title: "تصميم الجرافيك والهوية البصرية",
+          priceHint: "حسب المتطلبات",
+          summary:
+            "تصميم شعارات وهوية بصرية وتصاميم سوشيال ميديا وبوسترات وإعلانات بأسلوب احترافي يميّز علامتك ويوصل رسالتك بصرياً.",
+          deliverables: [
+            "تصميم مخصص يعكس شخصية علامتك وألوانها",
+            "مقاسات جاهزة للسوشيال ميديا والطباعة",
+            "ملفات مفتوحة قابلة للتعديل + نسخ PNG وPDF",
+          ],
+          turnaround: "2 – 5 أيام",
         },
         {
           id: "web-design",
@@ -401,6 +417,7 @@ window.SAHM_CONTENT = {
           "إدخال وتنظيم البيانات",
           "كتابة وتنسيق التقارير",
           "تصميم عروض الباوربوينت",
+          "تصميم الجرافيك والهوية البصرية",
           "تصميم وتطوير المواقع",
           "تصميم وبناء التطبيقات",
           "أكثر من خدمة / مشروع متكامل",
@@ -457,7 +474,7 @@ window.SAHM_CONTENT = {
       titleStart: "Launch Work Faster with",
       titleHighlight: "Arrow-Sharp Precision",
       subtitle:
-        "At SAHM, we turn your tasks and ideas into polished deliverables—from translation, data entry, reports, and PowerPoint decks to modern websites and apps.",
+        "At SAHM, we turn your tasks and ideas into polished deliverables—from translation, data entry, reports, PowerPoint decks, and graphic design to modern websites and apps.",
       primaryCta: "Request a Service",
       secondaryCta: "Explore Services",
       trustPoints: [
@@ -496,11 +513,12 @@ window.SAHM_CONTENT = {
         "Data Entry & Organization",
         "Report Writing & Formatting",
         "PowerPoint Deck Design",
+        "Graphic Design & Branding",
         "Website Design & Dev",
         "App Design & Dev",
       ],
       stats: [
-        { value: "6", label: "Core Services" },
+        { value: "7", label: "Core Services" },
         { value: "24h", label: "Initial Response" },
         { value: "100%", label: "Data Privacy" },
       ],
@@ -511,7 +529,7 @@ window.SAHM_CONTENT = {
       subtitle:
         "Organized into two clear tracks so you can quickly pick the exact expertise you need.",
       tabs: {
-        all: "All Services (6)",
+        all: "All Services (7)",
         business: "Business & Content",
         tech: "Web & App Design",
       },
@@ -591,6 +609,21 @@ window.SAHM_CONTENT = {
             "Editable PPTX + high-res PDF",
           ],
           turnaround: "2 – 4 days",
+        },
+        {
+          id: "graphic-design",
+          category: "business",
+          icon: "pen",
+          title: "Graphic Design & Branding",
+          priceHint: "Custom Quote",
+          summary:
+            "Logos, brand identities, social media designs, posters, and ads crafted professionally to make your brand stand out and your message clear.",
+          deliverables: [
+            "Custom design that reflects your brand and colours",
+            "Ready-made sizes for social media and print",
+            "Editable source files + PNG and PDF copies",
+          ],
+          turnaround: "2 – 5 days",
         },
         {
           id: "web-design",
@@ -813,6 +846,7 @@ window.SAHM_CONTENT = {
           "Data Entry & Organization",
           "Report Writing & Formatting",
           "PowerPoint Deck Design",
+          "Graphic Design & Branding",
           "Website Design & Development",
           "App Design & Development",
           "Multiple Services / Full Project",

@@ -122,6 +122,30 @@ window.SAHM_SERVICE_PAGES = {
           },
         ],
       },
+      "graphic-design": {
+        overview:
+          "نصمّم لك هوية بصرية وتصاميم تعبّر عن علامتك بوضوح: شعارات وألوان وخطوط متناسقة، وتصاميم جاهزة للسوشيال ميديا والإعلانات والطباعة، بأسلوب احترافي يلفت الانتباه ويبني الثقة.",
+        idealFor: [
+          "المشاريع الجديدة التي تحتاج شعاراً وهوية متكاملة",
+          "أصحاب الصفحات والمتاجر الذين يحتاجون تصاميم سوشيال ميديا منتظمة",
+          "الشركات التي تجهّز إعلانات أو بوسترات أو مواد مطبوعة",
+        ],
+        youProvide: [
+          "اسم النشاط والنص المطلوب على التصميم",
+          "الشعار أو الألوان إن وُجدت، أو الأسلوب الذي يعجبك",
+          "المقاس ومكان الاستخدام (سوشيال ميديا، طباعة، إعلان)",
+        ],
+        faq: [
+          {
+            q: "هل أستلم الملفات المفتوحة للتعديل؟",
+            a: "نعم، نسلّم الملفات المفتوحة القابلة للتعديل بالإضافة إلى نسخ PNG وPDF جاهزة للنشر أو الطباعة.",
+          },
+          {
+            q: "هل يمكنني طلب تعديلات على التصميم؟",
+            a: "نعم، نوفر جولات تعديل ضمن النطاق المتفق عليه حتى تكون راضياً عن النتيجة.",
+          },
+        ],
+      },
       "web-design": {
         overview:
           "نصمّم ونبني موقعاً سريعاً يعمل بسلاسة على الموبايل والكمبيوتر، يعبّر عن نشاطك ويقود الزائر إلى التواصل معك، مع دعم العربية والإنجليزية وتحسين أساسي لمحركات البحث.",
@@ -288,6 +312,30 @@ window.SAHM_SERVICE_PAGES = {
           {
             q: "Do you design in English too?",
             a: "Yes. We design in Arabic, English or both.",
+          },
+        ],
+      },
+      "graphic-design": {
+        overview:
+          "We design a visual identity and creative pieces that express your brand clearly: a consistent logo, colours and fonts, plus designs ready for social media, ads and print, in a professional style that grabs attention and builds trust.",
+        idealFor: [
+          "New businesses that need a logo and a complete identity",
+          "Page and store owners who need regular social media designs",
+          "Companies preparing ads, posters or printed materials",
+        ],
+        youProvide: [
+          "Your business name and the text to appear on the design",
+          "Your logo or colours if you have them, or a style you like",
+          "The size and where it will be used (social media, print, ad)",
+        ],
+        faq: [
+          {
+            q: "Do I receive the editable source files?",
+            a: "Yes. We deliver the editable source files together with PNG and PDF copies ready to publish or print.",
+          },
+          {
+            q: "Can I request revisions to the design?",
+            a: "Yes. We include revision rounds within the agreed scope until you are happy with the result.",
           },
         ],
       },
