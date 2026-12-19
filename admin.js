@@ -79,7 +79,7 @@
   function errText(e) {
     const c = String((e && (e.code || e.message)) || "");
     if (c === "network") return "تعذّر الاتصال بالإنترنت. جرّب مرة أخرى.";
-    if (c === "forbidden") return "هذا الحساب غير مسموح له بدخول لوحة التحكم.";
+    if (c === "forbidden") return "هذا الحساب غير مسموح له بدخول لوحة التحكم أو تم إيقافه. تواصل مع المالك.";
     if (c === "auth") return "انتهت الجلسة، سجّل الدخول من جديد.";
     if (c === "version_conflict")
       return "تم النشر من جهاز آخر بعد أن فتحت اللوحة.";
@@ -854,12 +854,36 @@
     ["why", "المميزات وخطوات العمل", "shield"],
     ["contact", "التواصل والطلب", "headset"],
     ["tools", "أدوات الموقع", "settings"],
+    ["team", "الفريق والصلاحيات", "users"],
     ["history", "النسخ والاستعادة", "clock"],
   ];
 
+  /* الصلاحيات: المالك له كل شيء. orders_manage تتضمن orders_view. (الفرض الحقيقي في قاعدة البيانات؛ هنا إخفاء للواجهة فقط) */
+  const TAB_PERM = {
+    orders: "orders_view",
+    customers: "orders_view",
+    services: "content",
+    prices: "content",
+    categories: "content",
+    portfolio: "content",
+    faq: "content",
+    home: "content",
+    why: "content",
+    contact: "content",
+    history: "content",
+    team: "team",
+  };
+  function can(p) {
+    const m = S.me;
+    if (!m || m.is_owner) return true;
+    const ps = m.perms || [];
+    return ps.includes(p) || (p === "orders_view" && ps.includes("orders_manage"));
+  }
+  const canTab = (id) => !TAB_PERM[id] || can(TAB_PERM[id]);
+
   function viewFor(tab) {
     const X = plus().views;
-    return { dash: X.dash, orders: X.orders, customers: X.customers, services: viewServices, prices: X.prices, categories: viewCategories, portfolio: viewPortfolio, faq: viewFaq, home: viewHome, why: viewWhy, contact: viewContact, tools: X.tools, history: viewHistory }[tab]();
+    return { dash: X.dash, orders: X.orders, customers: X.customers, services: viewServices, prices: X.prices, categories: viewCategories, portfolio: viewPortfolio, faq: viewFaq, home: viewHome, why: viewWhy, contact: viewContact, tools: X.tools, team: X.team, history: viewHistory }[tab]();
   }
 
   // إضافات اللوحة (admin-plus.js): نظرة عامة، الطلبات، العملاء، الأسعار السريعة، الأدوات
@@ -867,7 +891,7 @@
   function plus() {
     if (!_plus) {
       _plus = window.SAHM_ADMIN_PLUS.create({
-        S, B, esc, icon, toast, render, textOr, errText, fld, sel, chk, cols,
+        S, B, esc, icon, toast, render, textOr, errText, fld, sel, chk, cols, can, canTab,
         onAuthLost(e) {
           B.team.logout();
           S.D = null;
@@ -906,21 +930,24 @@
       return;
     }
     const sess = B.team.session() || {};
-    const pend = plus().pendingCount();
+    if (!canTab(S.tab)) S.tab = "dash";
+    const pend = can("orders_view") ? plus().pendingCount() : 0;
     const counts = { services: S.D.services.length, portfolio: S.D.portfolio.items.length, faq: S.D.faq.items.length, orders: pend || null };
+    const canPublish = can("content");
+    const who = S.me && S.me.name && !S.me.is_owner ? `${S.me.name} — ${sess.email || ""}` : sess.email || "";
     $app.innerHTML = `
       <header class="topbar">
         <span class="brand"><img src="assets/sahm-logo.png" alt="" />لوحة التحكم</span>
-        <span class="status-pill ${S.dirty ? "dirty" : ""}" id="pill">${S.dirty ? "تعديلات غير منشورة" : "كل شيء منشور"}</span>
+        ${canPublish ? `<span class="status-pill ${S.dirty ? "dirty" : ""}" id="pill">${S.dirty ? "تعديلات غير منشورة" : "كل شيء منشور"}</span>` : ""}
         <span class="grow" style="flex:1"></span>
-        <span class="hint hide-sm">${esc(sess.email || "")}</span>
-        <button class="btn btn-sm" data-act="preview">معاينة</button>
-        <button class="btn btn-primary" id="publishBtn" data-act="publish" ${S.dirty && !S.busy ? "" : "disabled"}>نشر التغييرات</button>
+        <span class="hint hide-sm">${esc(who)}${S.me && S.me.is_owner && !S.me.legacy ? " · المالك" : ""}</span>
+        ${canPublish ? `<button class="btn btn-sm" data-act="preview">معاينة</button>
+        <button class="btn btn-primary" id="publishBtn" data-act="publish" ${S.dirty && !S.busy ? "" : "disabled"}>نشر التغييرات</button>` : ""}
         <button class="btn btn-sm btn-ghost" data-act="logout">خروج</button>
       </header>
       <div class="layout">
         <nav class="side" aria-label="الأقسام">
-          ${TABS.map(
+          ${TABS.filter(([id]) => canTab(id)).map(
             ([id, label, ic]) =>
               `<button type="button" data-tab="${id}" class="${S.tab === id ? "active" : ""}">${icon(ic)}<span>${label}</span>${counts[id] != null ? `<span class="count ${id === "orders" ? "hot" : ""}">${counts[id]}</span>` : ""}</button>`
           ).join("")}
@@ -938,9 +965,15 @@
     S.restored = false;
     let res = null;
     try {
+      S.me = await B.team.me();
+    } catch (e) {
+      S.me = null;
+      S.loadError = errText(e);
+    }
+    try {
       res = await B.getSiteContent(null);
     } catch (e) {
-      S.loadError = errText(e);
+      S.loadError = S.loadError || errText(e);
     }
     S.baseVersion = res ? res.version : null;
     CMS.apply(res ? res.value : null, { keepHidden: true });
@@ -1306,7 +1339,7 @@
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) {
       e.preventDefault();
-      if (S.D && S.dirty && !S.busy) publish();
+      if (S.D && S.dirty && !S.busy && can("content")) publish();
     }
   });
 

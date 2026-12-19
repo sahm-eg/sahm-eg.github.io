@@ -66,7 +66,7 @@
   function errMsg(e) {
     const c = e && e.code;
     if (c === "network") return "تعذّر الاتصال. تأكد من الإنترنت.";
-    if (c === "forbidden") return "هذا الحساب غير مسموح له بدخول لوحة الفريق.";
+    if (c === "forbidden") return "صلاحيات هذا الحساب لا تسمح بهذا (عرض أو إدارة الطلبات). اطلب من المالك تعديل صلاحياتك.";
     if (c === "invalid_transition") return "لا يمكن نقل الطلب لهذه الحالة الآن. حدّث الصفحة.";
     if (c === "chat_locked") return "الشات مغلق لهذه الحالة.";
     if (/Invalid login/i.test(c || "")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";

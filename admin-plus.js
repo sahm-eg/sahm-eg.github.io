@@ -27,8 +27,8 @@
   const PROJECT_REF = "dsdufadutqetibvodrts";
 
   function create(ctx) {
-    const { S, esc, icon, toast, render, textOr, B } = ctx;
-    const P = { flt: "all", q: "", svc: "", cq: "", poll: null, known: null, notified: false };
+    const { S, esc, icon, toast, render, textOr, B, can, canTab } = ctx;
+    const P = { flt: "all", q: "", svc: "", cq: "", poll: null, known: null, notified: false, members: null, tmEdit: null, tmErr: "", tmLoading: false };
 
     /* ---------------- أدوات ---------------- */
     const num = (n) => Number(n || 0).toLocaleString("en-US");
@@ -220,7 +220,9 @@
     /* ---------------- نظرة عامة ---------------- */
     function viewDash() {
       const D = S.D;
-      const o = S.orders;
+      const seeOrders = can("orders_view");
+      const seeContent = can("content");
+      const o = seeOrders ? S.orders : null;
       const m = o ? metrics(o) : null;
       const hour = new Date().getHours();
       const greet = hour < 12 ? "صباح الخير" : hour < 18 ? "مساء الخير" : "مساء النور";
@@ -238,9 +240,13 @@
               (a) => `<div class="px-alert ${a[0]}"><span>${esc(a[1])}${a[4] ? `<small>${esc(a[4])}</small>` : ""}</span>${a[2] ? `<button class="btn btn-sm" data-px="go" data-tab="${a[2]}" data-flt="${a[3] || "all"}">عرض</button>` : ""}</div>`
             )
             .join("")
-        : `<div class="px-alert ok"><span>كل شيء تمام ✓ لا توجد طلبات معلّقة ولا رسائل جديدة.</span></div>`;
+        : seeOrders
+        ? `<div class="px-alert ok"><span>كل شيء تمام ✓ لا توجد طلبات معلّقة ولا رسائل جديدة.</span></div>`
+        : "";
 
-      const kp = m
+      const kp = !seeOrders
+        ? ""
+        : m
         ? [
             kpi(m.by.pending, "قيد الانتظار", m.overdue.length ? `${m.overdue.length} متأخر` : "", m.by.pending ? "warn" : ""),
             kpi(m.by.approved + m.by.in_progress, "قيد التنفيذ", `${m.by.approved} موافق عليها`),
@@ -258,41 +264,41 @@
 
       return `
       <h2>${greet} 👋</h2>
-      <p class="lead">ملخص سريع لموقعك وطلباتك. ${vis} خدمة ظاهرة للزوار${m ? `، و${m.total} طلب حتى الآن` : ""}.</p>
+      <p class="lead">ملخص سريع لموقعك${seeOrders ? " وطلباتك" : ""}. ${vis} خدمة ظاهرة للزوار${m ? `، و${m.total} طلب حتى الآن` : ""}.</p>
       ${S.loadError ? `<div class="note err">${esc(S.loadError)}</div>` : ""}
       ${S.restored ? `<div class="note warn">تم استرجاع تعديلات كنت كتبتها ولم تُنشر بعد. <button class="btn btn-sm btn-danger" data-act="discard-draft">تجاهلها وابدأ من المنشور</button></div>` : ""}
       <div class="px-alerts">${alertHtml}</div>
-      <div class="px-kpis">${kp}</div>
+      ${seeOrders ? `<div class="px-kpis">${kp}</div>
       <div class="px-grid">
         <div class="card"><h3>الطلبات في آخر 14 يوماً</h3>${m ? barsHtml(m) : ""}</div>
         <div class="card"><h3>أكثر الخدمات طلباً</h3>${m ? svcBars(m) : ""}${m ? statusStack(m) : ""}</div>
-      </div>
+      </div>` : ""}
       <div class="px-grid">
-        <div class="card"><div class="px-card-head"><h3>آخر الطلبات</h3><button class="btn btn-sm" data-px="go" data-tab="orders" data-flt="all">كل الطلبات</button></div>
-          ${recent.length ? recent.map(orderCard).join("") : '<p class="hint">لا توجد طلبات بعد. أول طلب سيظهر هنا فور وصوله.</p>'}</div>
+        ${seeOrders ? `<div class="card"><div class="px-card-head"><h3>آخر الطلبات</h3><button class="btn btn-sm" data-px="go" data-tab="orders" data-flt="all">كل الطلبات</button></div>
+          ${recent.length ? recent.map(orderCard).join("") : '<p class="hint">لا توجد طلبات بعد. أول طلب سيظهر هنا فور وصوله.</p>'}</div>` : ""}
         <div>
-          <div class="card"><div class="px-card-head"><h3>جاهزية الموقع</h3><span class="px-score">${okN}/${chk.length}</span></div>
+          ${seeContent ? `<div class="card"><div class="px-card-head"><h3>جاهزية الموقع</h3><span class="px-score">${okN}/${chk.length}</span></div>
             ${chk
               .map(
                 (c) => `<div class="px-check ${c.ok ? "ok" : "no"}"><i>${c.ok ? "✓" : "!"}</i><span>${esc(c.text)}${c.tip ? `<small>${esc(c.tip)}</small>` : ""}</span>${c.ok ? "" : `<button class="btn btn-sm btn-ghost" data-px="go" data-tab="${c.tab}">اذهب</button>`}</div>`
               )
-              .join("")}</div>
-          <div class="card"><h3>آراء العملاء</h3>
+              .join("")}</div>` : ""}
+          ${seeOrders ? `<div class="card"><h3>آراء العملاء</h3>
             ${
               reviews.length
                 ? reviews
                     .map((r) => `<div class="px-review"><span class="px-stars">${stars(r.rating)}</span> <b>${esc(r.client_name)}</b><small> — ${esc(r.service)}</small>${r.review ? `<p>“${esc(r.review)}”</p>` : ""}</div>`)
                     .join("")
                 : '<p class="hint">ستظهر هنا تقييمات العملاء بعد تسليم أول طلب.</p>'
-            }</div>
+            }</div>` : ""}
         </div>
       </div>
       <div class="card"><h3>روابط سريعة</h3>
         <div class="row-actions">
           <a class="btn" href="index.html" target="_blank" rel="noopener">فتح الموقع</a>
           <button class="btn" data-px="copy" data-v="${SITE_URL}" data-msg="تم نسخ رابط الموقع">نسخ رابط الموقع</button>
-          <a class="btn" href="index.html#/team" target="_blank" rel="noopener">صفحة الطلبات والشات</a>
-          <a class="btn" href="https://supabase.com/dashboard/project/${PROJECT_REF}" target="_blank" rel="noopener">قاعدة البيانات (Supabase)</a>
+          ${seeOrders ? '<a class="btn" href="index.html#/team" target="_blank" rel="noopener">صفحة الطلبات والشات</a>' : ""}
+          ${S.me && S.me.is_owner ? `<a class="btn" href="https://supabase.com/dashboard/project/${PROJECT_REF}" target="_blank" rel="noopener">قاعدة البيانات (Supabase)</a>` : ""}
         </div></div>`;
     }
 
@@ -418,7 +424,7 @@
       return `
       <h2>أدوات الموقع</h2>
       <p class="lead">إعلان أعلى الموقع، حالة التوفر، إشعارات الطلبات، وحسابك.</p>
-      <div class="card"><h3>إعلان أعلى الموقع</h3>
+      ${can("content") ? `<div class="card"><h3>إعلان أعلى الموقع</h3>
         <p class="hint">شريط ملوّن يظهر لكل الزوار أعلى الصفحة (عرض خاص، إجازة، موعد إغلاق…). يستطيع الزائر إغلاقه.</p>
         ${ctx.chk("إظهار الإعلان", "announce.enabled")}
         <div class="grid3">
@@ -432,12 +438,12 @@
         <p class="hint">تغيّر الشارة الصغيرة أعلى الصفحة الرئيسية (النقطة الخضراء). مفيدة وقت الضغط أو الإجازات حتى لا يتوقع العميل ردّاً فورياً.</p>
         ${ctx.sel("الحالة الآن", "avail.state", [["open", "متاحون الآن (النص من تبويب الصفحة الرئيسية)"], ["busy", "ضغط عمل — الرد قد يتأخر"], ["closed", "الاستلام متوقف مؤقتاً"]])}
         ${cols((L) => fld("نص حالة «ضغط عمل»", `avail.busy.${L}`, { L }) + fld("نص حالة «متوقف»", `avail.closed.${L}`, { L }))}
-      </div>
-      <div class="card"><h3>إشعارات الطلبات الجديدة</h3>
+      </div>` : ""}
+      ${can("orders_view") ? `<div class="card"><h3>إشعارات الطلبات الجديدة</h3>
         <p class="hint">طالما اللوحة مفتوحة (حتى في تبويب آخر) تتحقق كل دقيقة، وتنبّهك بطلب جديد وبرقم على عنوان التبويب.</p>
         <div class="row-actions">
           ${perm === "granted" ? '<span class="badge new">إشعارات المتصفح مفعّلة</span>' : perm === "denied" ? '<span class="badge">محظورة من إعدادات المتصفح</span>' : perm === "unsupported" ? '<span class="badge">غير مدعومة في هذا المتصفح</span>' : '<button class="btn btn-primary" data-px="notify">تفعيل إشعارات المتصفح</button>'}
-        </div></div>
+        </div></div>` : ""}
       <div class="card"><h3>حسابك</h3>
         <p class="hint">مسجّل دخولك بـ <b dir="ltr">${esc(sess.email || "")}</b></p>
         <form id="pwForm" class="px-pw" autocomplete="off">
@@ -447,6 +453,116 @@
           <button class="btn btn-primary" type="submit">تغيير كلمة السر</button>
         </form>
         <p class="hint" style="margin-top:10px">8 أحرف على الأقل. لا تستخدم كلمة سر استخدمتها في مكان آخر.</p>
+      </div>`;
+    }
+
+    /* ---------------- الفريق والصلاحيات ---------------- */
+    const PERMS = [
+      ["orders_view", "عرض الطلبات والعملاء", "يشوف الطلبات وبيانات العملاء والشات، من غير ما يغيّر حاجة."],
+      ["orders_manage", "إدارة الطلبات", "الموافقة والرفض وتغيير الحالة (تنفيذ/تسليم) والرد على العميل في الشات."],
+      ["content", "تعديل ونشر محتوى الموقع", "الخدمات والأسعار والنصوص والمعرض والإعلان، والنشر والاستعادة."],
+      ["team", "إدارة الفريق", "إضافة وإزالة الأعضاء وتعديل صلاحياتهم. للمالك فقط."],
+    ];
+    const PRESETS = [
+      ["مشاهد طلبات", ["orders_view"]],
+      ["مشرف طلبات", ["orders_view", "orders_manage"]],
+      ["محرر محتوى", ["content"]],
+      ["مدير (كل شيء ما عدا الفريق)", ["orders_view", "orders_manage", "content"]],
+    ];
+    const permLabel = (k) => (PERMS.find((p) => p[0] === k) || [k, k])[1];
+    function tmError(e) {
+      const c = String((e && (e.code || e.message)) || "");
+      const map = {
+        no_account: "هذا البريد ليس له حساب بعد. اطلب منه يسجّل حساباً بنفس البريد من صفحة «حسابي» في الموقع، وبعدها أضفه هنا.",
+        owner_only: "هذا الإجراء للمالك فقط (منح أو تعديل صلاحية إدارة الفريق).",
+        owner_protected: "لا يمكن تعديل المالك أو حذفه من هنا.",
+        self_protected: "لا يمكنك تعديل صلاحياتك أو حذف نفسك. اطلب ذلك من المالك.",
+        invalid_email: "البريد الإلكتروني غير صحيح.",
+        invalid_perms: "صلاحية غير معروفة.",
+        not_found: "العضو غير موجود. حدّث الصفحة.",
+        forbidden: "ليس لديك صلاحية إدارة الفريق.",
+      };
+      if (map[c]) return map[c];
+      if (/Could not find the function|PGRST202/i.test(c) || (e && e.status === 404))
+        return "ملف الفريق لم يُشغَّل بعد. شغّل backend/supabase-team.sql في Supabase (راجع دليل-الربط).";
+      return ctx.errText(e);
+    }
+    function loadMembers() {
+      if (P.tmLoading) return;
+      P.tmLoading = true;
+      P.tmErr = "";
+      B.team
+        .members()
+        .then((l) => {
+          P.members = l || [];
+        })
+        .catch((e) => {
+          P.members = [];
+          P.tmErr = tmError(e);
+          if (e && e.code === "auth") ctx.onAuthLost(e);
+        })
+        .finally(() => {
+          P.tmLoading = false;
+          if (S.tab === "team") render();
+        });
+    }
+    function memberCard(m) {
+      const mine = S.me && S.me.email && String(S.me.email).toLowerCase() === String(m.email).toLowerCase();
+      const ps = m.is_owner ? PERMS.map((p) => p[0]) : m.perms || [];
+      const locked = m.is_owner || mine || (!S.me.is_owner && ps.includes("team"));
+      return `<div class="px-mem ${m.active ? "" : "off"}"><div class="px-mem-main"><div class="px-ord-top">
+        <b>${esc(m.name || m.email)}</b>
+        ${m.is_owner ? '<span class="badge new">المالك</span>' : ""}${mine && !m.is_owner ? '<span class="badge">أنت</span>' : ""}${m.active ? "" : '<span class="badge">موقوف</span>'}
+        </div>
+        <div class="px-meta" dir="ltr" style="text-align:right">${esc(m.email)}</div>
+        <div class="px-pchips">${ps.length ? ps.map((p) => `<span class="px-pchip">${esc(permLabel(p))}</span>`).join("") : '<span class="hint">بدون صلاحيات (يدخل فقط ويشوف النظرة العامة)</span>'}</div></div>
+        ${locked ? "" : `<div class="px-ord-act"><button class="btn btn-sm" data-px="tm-edit" data-email="${esc(m.email)}">تعديل الصلاحيات</button>
+          <button class="btn btn-sm btn-ghost" data-px="tm-toggle" data-email="${esc(m.email)}">${m.active ? "إيقاف مؤقت" : "إعادة تفعيل"}</button>
+          <button class="btn btn-sm btn-danger" data-px="tm-del" data-email="${esc(m.email)}">إزالة</button></div>`}
+      </div>`;
+    }
+    function memberForm() {
+      const ed = P.tmEdit;
+      if (ed === null) return "";
+      const cur = ed === "" ? { email: "", name: "", perms: ["orders_view"], active: true } : (P.members || []).find((m) => m.email === ed) || { email: ed, name: "", perms: [], active: true };
+      const isOwner = S.me && S.me.is_owner;
+      const perms = PERMS.filter((p) => p[0] !== "team" || isOwner);
+      return `<div class="card" id="tmCard"><h3>${ed === "" ? "إضافة عضو جديد" : "تعديل عضو"}</h3>
+        <form id="teamForm" autocomplete="off">
+          <div class="grid2">
+            <label class="field"><span>البريد الإلكتروني للعضو</span><input type="email" name="email" dir="ltr" required value="${esc(cur.email)}" ${ed === "" ? "" : "readonly"} /></label>
+            <label class="field"><span>الاسم (اختياري)</span><input type="text" name="name" maxlength="80" value="${esc(cur.name || "")}" placeholder="مثال: أحمد — الدعم" /></label>
+          </div>
+          <div class="px-presets"><small class="hint">اختيار سريع:</small> ${PRESETS.map((p, i) => `<button type="button" class="btn btn-sm btn-ghost" data-px="tm-preset" data-i="${i}">${p[0]}</button>`).join("")}</div>
+          <div class="px-perms">${perms
+            .map(
+              (p) => `<label class="check px-perm"><input type="checkbox" name="perm" value="${p[0]}" ${(cur.perms || []).includes(p[0]) ? "checked" : ""} /><span><b>${p[1]}</b><small>${p[2]}</small></span></label>`
+            )
+            .join("")}</div>
+          <label class="check"><input type="checkbox" name="active" ${cur.active ? "checked" : ""} /><span>الحساب نشط (إلغاء التحديد يوقف دخوله دون حذفه)</span></label>
+          <div class="err-text" id="tmErrBox"></div>
+          <div class="row-actions"><button class="btn btn-primary" type="submit">${ed === "" ? "إضافة العضو" : "حفظ التعديلات"}</button><button class="btn" type="button" data-px="tm-cancel">إلغاء</button></div>
+        </form></div>`;
+    }
+    function viewTeam() {
+      if (P.members === null && !P.tmLoading) loadMembers();
+      const list = P.members;
+      return `
+      <h2>الفريق والصلاحيات</h2>
+      <p class="lead">ضيف اللي هيشتغلوا معاك، وحدّد لكل واحد بالظبط يقدر يعمل إيه. التعديل هنا يسري فوراً بدون «نشر».</p>
+      <div class="card"><h3>إزاي تضيف عضو؟</h3>
+        <ol class="px-steps">
+          <li>العضو يفتح الموقع ويسجّل حساباً من صفحة «حسابي» بنفس إيميله (هو اللي يكتب كلمة سره، ومحدش غيره يعرفها).</li>
+          <li>تضغط هنا «إضافة عضو» وتكتب نفس الإيميل وتختار صلاحياته.</li>
+          <li>يدخل العضو من صفحة لوحة التحكم بإيميله وكلمة سره، ويشوف بس الأقسام المسموحة له.</li>
+        </ol>
+        <p class="hint">مهم: ما تضيفش إيميل إلا بعد ما صاحبه يؤكد إنه سجّل بنفسه، لأن أي حد يقدر يسجّل بأي إيميل.</p>
+      </div>
+      ${P.tmErr ? `<div class="note err">${esc(P.tmErr)}</div>` : ""}
+      ${memberForm()}
+      <div class="card"><div class="px-card-head"><h3>أعضاء الفريق ${list ? `(${list.length})` : ""}</h3>
+        <span><button class="btn btn-sm" data-px="tm-reload">تحديث</button> <button class="btn btn-sm btn-primary" data-px="tm-new">＋ إضافة عضو</button></span></div>
+        ${list === null || P.tmLoading ? '<p class="hint">جارٍ التحميل…</p>' : list.length ? list.map(memberCard).join("") : '<p class="hint">لا يوجد أعضاء.</p>'}
       </div>`;
     }
 
@@ -504,6 +620,9 @@
     function start() {
       stop();
       P.known = null;
+      P.members = null;
+      P.tmEdit = null;
+      if (!can("orders_view")) return;
       poll(true);
       P.poll = setInterval(() => {
         if (!document.hidden || P.known) poll(true);
@@ -521,6 +640,7 @@
       if (!b || b.disabled) return;
       const a = b.dataset.px;
       if (a === "go") {
+        if (!canTab(b.dataset.tab)) return toast("هذا القسم خارج صلاحياتك.", "err");
         S.tab = b.dataset.tab;
         if (b.dataset.flt) P.flt = b.dataset.flt;
         render();
@@ -553,6 +673,86 @@
         ]);
       } else if (a === "notify") {
         Notification.requestPermission().then(() => render());
+      } else if (a === "tm-new") {
+        P.tmEdit = "";
+        P.tmErr = "";
+        render();
+        const c = document.getElementById("tmCard");
+        if (c) c.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (a === "tm-edit") {
+        P.tmEdit = b.dataset.email;
+        P.tmErr = "";
+        render();
+        const c = document.getElementById("tmCard");
+        if (c) c.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (a === "tm-cancel") {
+        P.tmEdit = null;
+        render();
+      } else if (a === "tm-reload") {
+        P.members = null;
+        render();
+      } else if (a === "tm-preset") {
+        const set = PRESETS[Number(b.dataset.i)][1];
+        document.querySelectorAll('#teamForm input[name="perm"]').forEach((x) => (x.checked = set.includes(x.value)));
+      } else if (a === "tm-toggle") {
+        const m = (P.members || []).find((x) => x.email === b.dataset.email);
+        if (!m) return;
+        b.disabled = true;
+        B.team
+          .saveMember(m.email, m.name, m.perms || [], !m.active)
+          .then(() => {
+            toast(m.active ? "تم إيقاف العضو. لن يستطيع الدخول." : "تمت إعادة تفعيل العضو.", "ok");
+            P.members = null;
+            render();
+          })
+          .catch((ex) => {
+            b.disabled = false;
+            toast(tmError(ex), "err");
+          });
+      } else if (a === "tm-del") {
+        const m = (P.members || []).find((x) => x.email === b.dataset.email);
+        if (!m || !confirm(`إزالة ${m.name || m.email} من الفريق؟ لن يستطيع دخول اللوحة بعد الآن (حسابه كعميل يبقى كما هو).`)) return;
+        b.disabled = true;
+        B.team
+          .removeMember(m.email)
+          .then(() => {
+            toast("تمت إزالة العضو.", "ok");
+            P.members = null;
+            P.tmEdit = null;
+            render();
+          })
+          .catch((ex) => {
+            b.disabled = false;
+            toast(tmError(ex), "err");
+          });
+      }
+    });
+    document.addEventListener("change", (e) => {
+      const el = e.target;
+      if (!el || el.name !== "perm" || !el.form || el.form.id !== "teamForm") return;
+      const v = el.form.querySelector('input[name="perm"][value="orders_view"]');
+      const mg = el.form.querySelector('input[name="perm"][value="orders_manage"]');
+      if (el.value === "orders_manage" && el.checked && v) v.checked = true;
+      if (el.value === "orders_view" && !el.checked && mg) mg.checked = false;
+    });
+    document.addEventListener("submit", async (e) => {
+      if (e.target.id !== "teamForm") return;
+      e.preventDefault();
+      const f = e.target;
+      const box = document.getElementById("tmErrBox");
+      box.textContent = "";
+      const perms = Array.from(f.querySelectorAll('input[name="perm"]:checked')).map((x) => x.value);
+      const btn = f.querySelector("button[type=submit]");
+      btn.disabled = true;
+      try {
+        await B.team.saveMember(f.email.value.trim(), f.name.value.trim(), perms, f.active.checked);
+        toast(P.tmEdit === "" ? "تمت إضافة العضو ✓" : "تم حفظ الصلاحيات ✓", "ok");
+        P.tmEdit = null;
+        P.members = null;
+        render();
+      } catch (ex) {
+        box.textContent = tmError(ex);
+        btn.disabled = false;
       }
     });
     document.addEventListener("input", (e) => {
@@ -599,7 +799,7 @@
     });
 
     return {
-      views: { dash: viewDash, orders: viewOrders, customers: viewCustomers, prices: viewPrices, tools: viewTools },
+      views: { dash: viewDash, orders: viewOrders, customers: viewCustomers, prices: viewPrices, tools: viewTools, team: viewTeam },
       start,
       stop,
       pendingCount,

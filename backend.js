@@ -104,9 +104,17 @@
       body: JSON.stringify({ email, password }),
     });
     const s = saveTokens(data, email);
-    // تأكد أن الحساب ضمن التيم فعلاً
+    // تأكد أن الحساب ضمن التيم فعلاً (team_me تعيد صلاحياته؛ لو لم يُشغَّل ملف الفريق بعد نرجع للفحص القديم)
     try {
-      await rpcRaw("team_list_orders", {}, s.access_token);
+      try {
+        await rpcRaw("team_me", {}, s.access_token);
+      } catch (e1) {
+        if (e1.status === 404 || /team_me|schema cache/i.test(e1.code || "")) {
+          await rpcRaw("team_list_orders", {}, s.access_token);
+        } else {
+          throw e1;
+        }
+      }
     } catch (e) {
       session.clear();
       if (e.code === "forbidden") {
@@ -304,6 +312,28 @@
       isLoggedIn: () => Boolean(session.get()),
       login: teamLogin,
       logout: teamLogout,
+      // صلاحياتي: {email,name,is_owner,perms[]}. لو لم يُشغَّل supabase-team.sql نعتبره مالكاً بكل الصلاحيات (السلوك القديم)
+      me: async () => {
+        try {
+          return await team("team_me", {});
+        } catch (e) {
+          if (e.status === 404 || /team_me|schema cache/i.test(e.code || "")) {
+            const s = session.get() || {};
+            return {
+              email: s.email || "",
+              name: null,
+              is_owner: true,
+              legacy: true,
+              perms: ["orders_view", "orders_manage", "content", "team"],
+            };
+          }
+          throw e;
+        }
+      },
+      members: () => team("team_members", {}),
+      saveMember: (email, name, perms, active) =>
+        team("team_upsert_member", { p_email: email, p_name: name || null, p_perms: perms || [], p_active: active !== false }),
+      removeMember: (email) => team("team_remove_member", { p_email: email }),
       listOrders: () => team("team_list_orders", {}),
       getOrder: (id) => team("team_get_order", { p_id: id }),
       setStatus: (id, status, extra) =>
