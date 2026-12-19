@@ -111,6 +111,25 @@
       location: { ar: (C.location && C.location.ar) || "", en: (C.location && C.location.en) || "" },
     };
 
+    const an = C.announcement || {};
+    D.announce = {
+      enabled: Boolean(an.enabled),
+      style: ["info", "promo", "warn"].includes(an.style) ? an.style : "info",
+      ar: an.ar || "",
+      en: an.en || "",
+      linkUrl: an.linkUrl || "",
+      linkAr: an.linkAr || "",
+      linkEn: an.linkEn || "",
+    };
+    const avDef = window.SAHM_ADMIN_PLUS.AVAIL_DEFAULTS;
+    const avTxt = C.availabilityText || {};
+    const avT = (k, L) => (avTxt[k] && avTxt[k][L]) || avDef[k][L];
+    D.avail = {
+      state: ["busy", "closed"].includes(C.availability) ? C.availability : "open",
+      busy: { ar: avT("busy", "ar"), en: avT("busy", "en") },
+      closed: { ar: avT("closed", "ar"), en: avT("closed", "en") },
+    };
+
     D.meta = {};
     D.hero = {};
     D.sections = { services: {}, why: {}, process: {}, portfolio: {}, faq: {}, order: {}, footer: {} };
@@ -253,6 +272,20 @@
         email: D.config.email.trim(),
         location: { ar: D.config.location.ar.trim(), en: D.config.location.en.trim() },
         social: { instagram: D.config.instagram.trim(), facebook: D.config.facebook.trim() },
+        announcement: {
+          enabled: Boolean(D.announce.enabled),
+          style: D.announce.style,
+          ar: D.announce.ar.trim(),
+          en: D.announce.en.trim(),
+          linkUrl: D.announce.linkUrl.trim(),
+          linkAr: D.announce.linkAr.trim(),
+          linkEn: D.announce.linkEn.trim(),
+        },
+        availability: D.avail.state,
+        availabilityText: {
+          busy: { ar: D.avail.busy.ar.trim(), en: D.avail.busy.en.trim() },
+          closed: { ar: D.avail.closed.ar.trim(), en: D.avail.closed.en.trim() },
+        },
       },
       content: { ar: {}, en: {} },
       pages: { ar: { items: {} }, en: { items: {} } },
@@ -412,6 +445,10 @@
     if (wa.length < 8 || wa.length > 15) bad("config.whatsappNumber", "رقم الواتساب لازم يكون بكود الدولة (من 8 إلى 15 رقم).", "contact");
     if (D.config.email.trim() && !/^\S+@\S+\.\S+$/.test(D.config.email.trim())) bad("config.email", "صيغة البريد الإلكتروني غير صحيحة.", "contact");
 
+    const an = D.announce;
+    if (an.enabled && !(an.ar.trim() || an.en.trim())) bad("announce.ar", "فعّلت الإعلان لكن نصه فاضي. اكتب النص أو أوقف الإعلان.", "tools");
+    if (an.linkUrl.trim() && !/^(#\/|https?:\/\/|tel:|mailto:)/i.test(an.linkUrl.trim())) bad("announce.linkUrl", "رابط زر الإعلان لازم يبدأ بـ #/ أو https:// أو tel: أو mailto:", "tools");
+
     const catIds = new Set();
     D.categories.forEach((c, i) => {
       if (!/^[a-z0-9-]+$/.test(c.id) || catIds.has(c.id)) bad(`categories.${i}.id`, `معرّف القسم "${c.id}" غير صالح أو مكرر.`, "categories");
@@ -529,40 +566,6 @@
   /* =====================================================================
      التبويبات
      ===================================================================== */
-  function viewDash() {
-    const D = S.D;
-    const vis = D.services.filter((s) => !s.hidden).length;
-    const o = S.orders;
-    const cnt = (st) => (o ? o.filter((x) => x.status === st).length : "…");
-    return `
-      <h2>أهلاً بك في لوحة التحكم</h2>
-      <p class="lead">من هنا تتحكم في كل محتوى الموقع. عدّل ما تريد ثم اضغط <b>نشر التغييرات</b> ليظهر للزوار.</p>
-      ${S.loadError ? `<div class="note err">${esc(S.loadError)}</div>` : ""}
-      ${S.restored ? `<div class="note warn">تم استرجاع تعديلات كنت كتبتها ولم تُنشر بعد. <button class="btn btn-sm btn-danger" data-act="discard-draft">تجاهلها وابدأ من المنشور</button></div>` : ""}
-      <div class="stat-cards">
-        <div><b>${vis}</b><span>خدمة ظاهرة${D.services.length - vis ? ` (+${D.services.length - vis} مخفية)` : ""}</span></div>
-        <div><b>${D.portfolio.items.length}</b><span>عمل في المعرض</span></div>
-        <div><b>${D.faq.items.length}</b><span>سؤال شائع</span></div>
-        <div><b>${cnt("pending")}</b><span>طلب قيد الانتظار</span></div>
-        <div><b>${cnt("in_progress")}</b><span>طلب قيد التنفيذ</span></div>
-      </div>
-      <div class="card">
-        <h3>إدارة الطلبات</h3>
-        <p class="hint">قبول الطلبات ومحادثة العملاء وتحديث حالة التنفيذ تتم من صفحة الفريق.</p>
-        <a class="btn btn-primary" href="index.html#/team" target="_blank" rel="noopener">فتح صفحة الطلبات</a>
-      </div>
-      <div class="card">
-        <h3>كيف تعمل اللوحة؟</h3>
-        <ul class="hint" style="margin:0;padding-inline-start:20px">
-          <li><b>الخدمات والأسعار:</b> أضف خدمة جديدة، غيّر السعر والمدة والمميزات، أو أخفِ خدمة مؤقتاً.</li>
-          <li><b>كل حقل بلغتين:</b> لو تركت الإنجليزي فاضياً يظهر النص العربي مكانه.</li>
-          <li><b>مسودة تلقائية:</b> ما تكتبه يُحفظ على جهازك، ولا يراه الزوار قبل النشر.</li>
-          <li><b>معاينة:</b> زر "معاينة" يفتح الموقع بتعديلاتك قبل نشرها.</li>
-          <li><b>أمان:</b> كل نسخة منشورة تُحفظ، ويمكنك الرجوع لأي نسخة سابقة من "النسخ والاستعادة".</li>
-        </ul>
-      </div>`;
-  }
-
   /* ----- قائمة + محرر (الخدمات / الأعمال) ----- */
   function listCol(kind) {
     const isSvc = kind === "services";
@@ -633,7 +636,7 @@
           .join("")}
         <button class="btn btn-sm" data-act="svc-faq-add" data-i="${i}">＋ إضافة سؤال</button>
       </div>
-      <div class="row-actions"><button class="btn btn-danger" data-act="del" data-list="services" data-i="${i}">حذف هذه الخدمة نهائياً</button></div>`;
+      <div class="row-actions"><button class="btn" data-act="dup" data-i="${i}">نسخ هذه الخدمة</button><button class="btn btn-danger" data-act="del" data-list="services" data-i="${i}">حذف هذه الخدمة نهائياً</button></div>`;
     }
     return `
       <h2>الخدمات والأسعار</h2>
@@ -840,18 +843,41 @@
 
   const TABS = [
     ["dash", "نظرة عامة", "chart"],
+    ["orders", "الطلبات", "inbox"],
+    ["customers", "العملاء", "users"],
     ["services", "الخدمات والأسعار", "briefcase"],
+    ["prices", "الأسعار (تعديل سريع)", "tag"],
     ["categories", "أقسام الخدمات", "layers"],
     ["portfolio", "معرض الأعمال", "image"],
     ["faq", "الأسئلة الشائعة", "message"],
     ["home", "الصفحة الرئيسية", "star"],
     ["why", "المميزات وخطوات العمل", "shield"],
     ["contact", "التواصل والطلب", "headset"],
+    ["tools", "أدوات الموقع", "settings"],
     ["history", "النسخ والاستعادة", "clock"],
   ];
 
   function viewFor(tab) {
-    return { dash: viewDash, services: viewServices, categories: viewCategories, portfolio: viewPortfolio, faq: viewFaq, home: viewHome, why: viewWhy, contact: viewContact, history: viewHistory }[tab]();
+    const X = plus().views;
+    return { dash: X.dash, orders: X.orders, customers: X.customers, services: viewServices, prices: X.prices, categories: viewCategories, portfolio: viewPortfolio, faq: viewFaq, home: viewHome, why: viewWhy, contact: viewContact, tools: X.tools, history: viewHistory }[tab]();
+  }
+
+  // إضافات اللوحة (admin-plus.js): نظرة عامة، الطلبات، العملاء، الأسعار السريعة، الأدوات
+  let _plus = null;
+  function plus() {
+    if (!_plus) {
+      _plus = window.SAHM_ADMIN_PLUS.create({
+        S, B, esc, icon, toast, render, textOr, errText, fld, sel, chk, cols,
+        onAuthLost(e) {
+          B.team.logout();
+          S.D = null;
+          S.loginMsg = errText(e);
+          _plus && _plus.stop();
+          render();
+        },
+      });
+    }
+    return _plus;
   }
 
   /* =====================================================================
@@ -880,7 +906,8 @@
       return;
     }
     const sess = B.team.session() || {};
-    const counts = { services: S.D.services.length, portfolio: S.D.portfolio.items.length, faq: S.D.faq.items.length };
+    const pend = plus().pendingCount();
+    const counts = { services: S.D.services.length, portfolio: S.D.portfolio.items.length, faq: S.D.faq.items.length, orders: pend || null };
     $app.innerHTML = `
       <header class="topbar">
         <span class="brand"><img src="assets/sahm-logo.png" alt="" />لوحة التحكم</span>
@@ -895,7 +922,7 @@
         <nav class="side" aria-label="الأقسام">
           ${TABS.map(
             ([id, label, ic]) =>
-              `<button type="button" data-tab="${id}" class="${S.tab === id ? "active" : ""}">${icon(ic)}<span>${label}</span>${counts[id] != null ? `<span class="count">${counts[id]}</span>` : ""}</button>`
+              `<button type="button" data-tab="${id}" class="${S.tab === id ? "active" : ""}">${icon(ic)}<span>${label}</span>${counts[id] != null ? `<span class="count ${id === "orders" ? "hot" : ""}">${counts[id]}</span>` : ""}</button>`
           ).join("")}
         </nav>
         <main class="main" id="main">${viewFor(S.tab)}</main>
@@ -930,13 +957,7 @@
     }
     S.sel = { services: null, portfolio: null };
     render();
-    B.team
-      .listOrders()
-      .then((list) => {
-        S.orders = list || [];
-        if (S.tab === "dash") render();
-      })
-      .catch(() => {});
+    plus().start();
   }
 
   async function boot() {
@@ -944,6 +965,7 @@
       S.loginMsg = "";
       await load();
       if (S.loadError && /انتهت الجلسة|غير مسموح/.test(S.loadError)) {
+        plus().stop();
         B.team.logout();
         S.D = null;
         S.loginMsg = S.loadError;
@@ -996,6 +1018,7 @@
         toast(errText(e), "err");
       }
       if (e && (e.code === "auth" || e.code === "forbidden")) {
+        plus().stop();
         B.team.logout();
         S.D = null;
         S.loginMsg = errText(e);
@@ -1126,8 +1149,22 @@
       return;
     }
     if (act === "publish") return publish();
+    if (act === "dup") {
+      const src = S.D.services[i];
+      const copy = clone(src);
+      copy.id = slug(src.id) + "-" + Math.random().toString(36).slice(2, 5);
+      copy.ar.title = (src.ar.title || "") + " (نسخة)";
+      copy.en.title = (src.en.title || "") + " (copy)";
+      S.D.services.splice(i + 1, 0, copy);
+      S.sel.services = copy;
+      markDirty();
+      render();
+      toast("تم نسخ الخدمة. عدّل اسمها ورابطها ثم انشر.", "ok");
+      return;
+    }
     if (act === "logout") {
       if (S.dirty && !confirm("عندك تعديلات غير منشورة (محفوظة كمسودة على هذا الجهاز). تسجيل الخروج؟")) return;
+      plus().stop();
       B.team.logout();
       S.D = null;
       S.loginMsg = "";
@@ -1207,7 +1244,7 @@
     if (!el) return;
     const kind = el.dataset.k;
     let v;
-    if (kind === "bool") v = el.checked;
+    if (kind === "bool") v = el.dataset.inv ? !el.checked : el.checked;
     else if (kind === "lines") v = el.value.split("\n");
     else v = el.value;
     setP(S.D, el.dataset.b, v);
@@ -1262,6 +1299,14 @@
     } catch (ex) {
       err.textContent = errText(ex);
       btn.disabled = false;
+    }
+  });
+
+  // اختصار Ctrl+S / ⌘S = نشر التغييرات
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) {
+      e.preventDefault();
+      if (S.D && S.dirty && !S.busy) publish();
     }
   });
 

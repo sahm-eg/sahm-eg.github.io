@@ -322,6 +322,23 @@
           p_value: value,
           p_expected: expectedVersion == null ? null : expectedVersion,
         }),
+      // تغيير كلمة سر حساب الفريق (من لوحة الأدمن)
+      changePassword: async (password) => {
+        const token = await teamToken();
+        try {
+          return await http(`${URL_BASE}/auth/v1/user`, {
+            method: "PUT",
+            headers: authHeaders(token),
+            body: JSON.stringify({ password }),
+          });
+        } catch (e) {
+          if (e.status === 401) {
+            session.clear();
+            throw Object.assign(new Error("auth"), { code: "auth" });
+          }
+          throw e;
+        }
+      },
       siteHistory: () => team("admin_site_history", {}),
       restoreSite: (id) => team("admin_restore_site_content", { p_id: id }),
       resetSite: () => team("admin_reset_site_content", {}),
